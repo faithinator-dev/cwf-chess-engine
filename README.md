@@ -42,7 +42,7 @@ Crates are added as milestones begin. `cwf-core` currently contains board state,
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-See [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), and [benchmarking plan](docs/BENCHMARKING.md).
+See [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
 
 ## Development setup
 
