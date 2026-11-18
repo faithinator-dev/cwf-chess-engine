@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** Sprint 1 — project foundations. No chess-engine implementation has started.
+**Status:** 0.2 — legal move generation and perft implementation committed; CI verification pending.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-Crates will be added as milestones begin. This initial phase is documentation-first.
+Crates are added as milestones begin. `cwf-core` currently contains board state, FEN, attacks, reversible special-move transitions, legal move generation, and perft tooling.
 
 ## Roadmap
 
