@@ -67,12 +67,10 @@ fn generate_pawn_moves(position: &Position, from: Square, color: Color, moves: &
     let direction: i16 = if color == Color::White { 1 } else { -1 };
     let start_rank = if color == Color::White { 1 } else { 6 };
     let promotion_rank = if color == Color::White { 7 } else { 0 };
-    let file = i16::from(from.file());
-    let rank = i16::from(from.rank());
 
     if let Some(one) = offset_square(from, 0, direction) {
         if position.piece_at(one).is_none() {
-            add_pawn_move(from, one, color, false, promotion_rank, moves);
+            add_pawn_move(from, one, false, promotion_rank, moves);
             if from.rank() == start_rank {
                 if let Some(two) = offset_square(from, 0, direction * 2) {
                     if position.piece_at(two).is_none() {
@@ -87,16 +85,15 @@ fn generate_pawn_moves(position: &Position, from: Square, color: Color, moves: &
         let Some(to) = offset_square(from, df, direction) else { continue };
         if let Some(target) = position.piece_at(to) {
             if target.color() != color && target.kind() != PieceKind::King {
-                add_pawn_move(from, to, color, true, promotion_rank, moves);
+                add_pawn_move(from, to, true, promotion_rank, moves);
             }
         } else if position.en_passant_target() == Some(to) {
             moves.push(Move::new(from, to, MoveKind::EnPassant));
         }
     }
-    let _ = (file, rank);
 }
 
-fn add_pawn_move(from: Square, to: Square, color: Color, capture: bool, promotion_rank: u8, moves: &mut Vec<Move>) {
+fn add_pawn_move(from: Square, to: Square, capture: bool, promotion_rank: u8, moves: &mut Vec<Move>) {
     if to.rank() == promotion_rank {
         for promoted in [PieceKind::Queen, PieceKind::Rook, PieceKind::Bishop, PieceKind::Knight] {
             let kind = if capture { MoveKind::PromotionCapture(promoted) } else { MoveKind::Promotion(promoted) };
@@ -105,7 +102,6 @@ fn add_pawn_move(from: Square, to: Square, color: Color, capture: bool, promotio
     } else {
         moves.push(Move::new(from, to, if capture { MoveKind::Capture } else { MoveKind::Quiet }));
     }
-    let _ = color;
 }
 
 fn add_step(position: &Position, from: Square, df: i16, dr: i16, moves: &mut Vec<Move>) {
