@@ -2,15 +2,19 @@
 //!
 //! This crate intentionally contains no search, evaluation, or protocol code.
 
+mod attacks;
 mod bitboard;
 mod chess_move;
+mod fen;
 mod piece;
 mod position;
 mod square;
 
+pub use attacks::is_square_attacked;
 pub use bitboard::Bitboard;
 pub use chess_move::{Move, MoveKind};
 pub use piece::{Color, Piece, PieceKind};
+pub use fen::FenError;
 pub use position::{CastlingRights, Position};
 pub use square::{Square, SquareParseError};
 
