@@ -1,0 +1,40 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+      - name: Verify required foundation documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            README.md LICENSE NOTICE CONTRIBUTING.md SECURITY.md
+            Cargo.toml rust-toolchain.toml
+            docs/PROJECT_SPEC.md docs/ARCHITECTURE.md docs/ROADMAP.md
+            docs/TESTING_STRATEGY.md docs/BENCHMARKING.md
+          )
+          for file in "${files[@]}"; do
+            test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
+          done
+          echo "All required foundation files are present."
