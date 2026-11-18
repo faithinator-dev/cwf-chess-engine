@@ -142,6 +142,143 @@ impl Position {
     }
 }
 
+
+/// Exact state snapshot returned by a successful move application.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MoveUndo {
+    from: Square,
+    to: Square,
+    moved: Piece,
+    captured: Option<Piece>,
+    side: Color,
+    castling: CastlingRights,
+    en_passant: Option<Square>,
+    halfmove: u16,
+    fullmove: u16,
+}
+
+/// Structural move-application errors. This is not a legal-move validator.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MoveError {
+    EmptySource,
+    WrongSide,
+    FriendlyDestination,
+    UnexpectedCapture,
+    MissingCapture,
+    UnsupportedSpecialMove,
+}
+
+impl Position {
+    /// Apply a basic quiet, capture, or double-pawn-push move.
+    /// Special moves are intentionally deferred until their dedicated tests.
+    pub fn make_move(&mut self, chess_move: crate::Move) -> Result<MoveUndo, MoveError> {
+        use crate::MoveKind;
+
+        let from = chess_move.from();
+        let to = chess_move.to();
+        let moved = self.piece_at(from).ok_or(MoveError::EmptySource)?;
+        if moved.color() != self.side_to_move {
+            return Err(MoveError::WrongSide);
+        }
+        let destination = self.piece_at(to);
+        if destination.is_some_and(|piece| piece.color() == moved.color()) {
+            return Err(MoveError::FriendlyDestination);
+        }
+
+        let captured = match chess_move.kind() {
+            MoveKind::Quiet | MoveKind::DoublePawnPush => {
+                if destination.is_some() { return Err(MoveError::UnexpectedCapture); }
+                None
+            }
+            MoveKind::Capture => Some(destination.ok_or(MoveError::MissingCapture)?),
+            _ => return Err(MoveError::UnsupportedSpecialMove),
+        };
+
+        if let MoveKind::DoublePawnPush = chess_move.kind() {
+            let delta = i16::from(to.index()) - i16::from(from.index());
+            let expected = match moved.color() { Color::White => 16, Color::Black => -16 };
+            if moved.kind() != crate::PieceKind::Pawn || delta != expected {
+                return Err(MoveError::UnsupportedSpecialMove);
+            }
+            let middle = ((u16::from(from.index()) + u16::from(to.index())) / 2) as u8;
+            if self.piece_at(Square::from_index(middle).unwrap()).is_some() {
+                return Err(MoveError::UnsupportedSpecialMove);
+            }
+        }
+
+        let undo = MoveUndo {
+            from, to, moved, captured, side: self.side_to_move,
+            castling: self.castling_rights, en_passant: self.en_passant_target,
+            halfmove: self.halfmove_clock, fullmove: self.fullmove_number,
+        };
+
+        self.set_piece(from, None);
+        self.set_piece(to, Some(moved));
+        self.side_to_move = self.side_to_move.opposite();
+        self.en_passant_target = if matches!(chess_move.kind(), MoveKind::DoublePawnPush) {
+            let target = match moved.color() { Color::White => from.index() + 8, Color::Black => from.index() - 8 };
+            Square::from_index(target)
+        } else { None };
+        self.halfmove_clock = if moved.kind() == crate::PieceKind::Pawn || captured.is_some() {
+            0
+        } else { self.halfmove_clock.saturating_add(1) };
+        if undo.side == Color::Black {
+            self.fullmove_number = self.fullmove_number.saturating_add(1);
+        }
+        Ok(undo)
+    }
+
+    /// Restore the exact state saved by the matching move application.
+    pub fn unmake_move(&mut self, undo: MoveUndo) {
+        self.set_piece(undo.to, None);
+        self.set_piece(undo.from, Some(undo.moved));
+        if let Some(captured) = undo.captured {
+            self.set_piece(undo.to, Some(captured));
+        }
+        self.side_to_move = undo.side;
+        self.castling_rights = undo.castling;
+        self.en_passant_target = undo.en_passant;
+        self.halfmove_clock = undo.halfmove;
+        self.fullmove_number = undo.fullmove;
+    }
+}
+
+#[cfg(test)]
+mod move_tests {
+    use super::*;
+    use crate::{Move, MoveKind, PieceKind};
+
+    fn sq(value: &str) -> Square { Square::from_algebraic(value).unwrap() }
+
+    #[test]
+    fn double_pawn_push_can_be_undone_exactly() {
+        let mut position = Position::startpos();
+        let original = position.clone();
+        let undo = position.make_move(Move::new(sq("e2"), sq("e4"), MoveKind::DoublePawnPush)).unwrap();
+        assert_eq!(position.piece_at(sq("e4")), Some(Piece::new(Color::White, PieceKind::Pawn)));
+        assert_eq!(position.en_passant_target(), Some(sq("e3")));
+        position.unmake_move(undo);
+        assert_eq!(position, original);
+    }
+
+    #[test]
+    fn capture_restores_captured_piece_and_state() {
+        let mut position = Position::from_fen("4k3/8/8/8/8/8/4p3/4R1K1 w - - 0 1").unwrap();
+        let original = position.clone();
+        let undo = position.make_move(Move::new(sq("e1"), sq("e2"), MoveKind::Capture)).unwrap();
+        position.unmake_move(undo);
+        assert_eq!(position, original);
+    }
+
+    #[test]
+    fn rejected_move_does_not_change_position() {
+        let mut position = Position::startpos();
+        let original = position.clone();
+        assert!(position.make_move(Move::new(sq("e2"), sq("e3"), MoveKind::Capture)).is_err());
+        assert_eq!(position, original);
+    }
+}
+
 impl Default for Position {
     fn default() -> Self {
         Self::empty()
