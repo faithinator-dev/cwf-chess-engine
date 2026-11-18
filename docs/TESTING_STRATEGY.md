@@ -6,7 +6,7 @@ Correctness is a release blocker. Playing strength is measured only after legal 
 Cover square indexing, piece/move encoding, FEN round-trips, attacks, side-to-move, castling-right updates, en-passant, all promotion choices, check/checkmate/stalemate, counters, hashing, and hash restoration.
 
 ## Move generation
-Use perft with established reference positions and counts. Test the initial position at multiple depths and positions exercising castling, checks, pins, en passant, and promotions. Use perft divide to isolate mismatches. Do not optimize search while required perft cases fail. Record reference source and depth.
+Use perft with established reference positions and counts. The initial position reference counts are depth 1: 20, depth 2: 400, depth 3: 8,902, and depth 4: 197,281. Kiwipete reference counts are depth 1: 48, depth 2: 2,039, and depth 3: 97,862. Test positions exercising castling, checks, pins, en passant, and promotions. Use perft divide to isolate mismatches. Do not optimize search while required perft cases fail. Keep reference positions and depths documented with each suite.
 
 ## State integrity
 For selected positions and every legal move: save position/hash, make move, unmake move, then assert all fields and hash match the original. Also test move sequences and complete undo to root.
