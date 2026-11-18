@@ -1,21 +1,20 @@
 name: Format Rust sources
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
 
 permissions:
   contents: write
 
 jobs:
   format:
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pull request branch
+      - name: Check out main
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install stable Rust formatter
         uses: dtolnay/rust-toolchain@stable
