@@ -19,7 +19,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 
 ## 0.2 — Legal move generation
 
-Implementation branch verification request: run the repository CI checks against the complete current core implementation.
+Implementation branch verification request: run repository CI checks against the complete current core implementation, including rustfmt automation.
 - [x] Generate piece moves using board geometry.
 - [x] Filter moves that leave the moving king in check.
 - [x] Handle castling rights, attacked transit squares, en passant, and all four promotion choices.
