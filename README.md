@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.2 — legal move generation and perft implementation committed; CI verification pending.
+**Status:** 0.2 — legal move generation and perft implementation committed; formatting, Clippy, and all 33 core tests passed in GitHub Actions.
 **License:** Apache-2.0.
 
 ## Mission
