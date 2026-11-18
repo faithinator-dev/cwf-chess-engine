@@ -55,3 +55,5 @@ Research public methods and data licensing, define a separate backend, retain cl
 
 ## Future platforms
 After the core and UCI executable are stable, evaluate WebAssembly, Android/iOS bindings, desktop clients, and an SDK as separate integration milestones.
+
+Final verification branch: run formatting, Clippy, and core regression tests.
