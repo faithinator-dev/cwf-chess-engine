@@ -9,7 +9,6 @@ use crate::{Color, Move, MoveKind, Piece, PieceKind, Position, Square};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MoveGenerationError {
     MissingKing(Color),
-    InvalidPosition,
 }
 
 /// Generates every legal move for the side to move.
@@ -256,5 +255,31 @@ mod tests {
         let position = Position::from_fen("4kr2/8/8/8/8/8/8/4K2R w K - 0 1").unwrap();
         let moves = generate_legal_moves(&position).unwrap();
         assert!(!moves.iter().any(|m| m.kind() == MoveKind::KingSideCastle));
+    }
+
+    #[test]
+    fn generates_en_passant_and_all_promotion_choices() {
+        let ep = Position::from_fen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1").unwrap();
+        let ep_moves = generate_legal_moves(&ep).unwrap();
+        assert!(ep_moves.iter().any(|m| m.from() == Square::from_algebraic("e5").unwrap()
+            && m.to() == Square::from_algebraic("d6").unwrap()
+            && m.kind() == MoveKind::EnPassant));
+
+        let promotion = Position::from_fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1").unwrap();
+        let promotions: Vec<PieceKind> = generate_legal_moves(&promotion).unwrap().into_iter()
+            .filter_map(|m| match m.kind() {
+                MoveKind::Promotion(kind) => Some(kind),
+                _ => None,
+            }).collect();
+        assert_eq!(promotions, vec![PieceKind::Queen, PieceKind::Rook, PieceKind::Bishop, PieceKind::Knight]);
+    }
+
+    #[test]
+    fn detects_checkmate_and_stalemate_as_no_legal_moves() {
+        let checkmate = Position::from_fen("7k/6Q1/5K2/8/8/8/8/8 b - - 0 1").unwrap();
+        assert!(generate_legal_moves(&checkmate).unwrap().is_empty());
+
+        let stalemate = Position::from_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").unwrap();
+        assert!(generate_legal_moves(&stalemate).unwrap().is_empty());
     }
 }
