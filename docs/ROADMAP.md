@@ -56,4 +56,4 @@ Research public methods and data licensing, define a separate backend, retain cl
 ## Future platforms
 After the core and UCI executable are stable, evaluate WebAssembly, Android/iOS bindings, desktop clients, and an SDK as separate integration milestones.
 
-CI verification branch: validate the formatter workflow and core checks.
+CI verification branch: validate the main-branch formatter workflow and core checks.
