@@ -14,9 +14,9 @@ mod square;
 pub use attacks::is_square_attacked;
 pub use bitboard::Bitboard;
 pub use chess_move::{Move, MoveKind};
-pub use piece::{Color, Piece, PieceKind};
 pub use fen::FenError;
 pub use movegen::{MoveGenerationError, generate_legal_moves, perft, perft_divide};
+pub use piece::{Color, Piece, PieceKind};
 pub use position::{CastlingRights, MoveError, MoveUndo, Position};
 pub use square::{Square, SquareParseError};
 

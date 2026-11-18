@@ -10,8 +10,12 @@ pub fn is_square_attacked(position: &Position, square: Square, by_color: Color) 
 
     for index in 0_u8..64 {
         let from = Square::from_index(index).expect("valid board index");
-        let Some(piece) = position.piece_at(from) else { continue };
-        if piece.color() != by_color { continue; }
+        let Some(piece) = position.piece_at(from) else {
+            continue;
+        };
+        if piece.color() != by_color {
+            continue;
+        }
 
         let df = target_file - i16::from(from.file());
         let dr = target_rank - i16::from(from.rank());
@@ -23,20 +27,30 @@ pub fn is_square_attacked(position: &Position, square: Square, by_color: Color) 
                 Color::White => dr == 1 && file_distance == 1,
                 Color::Black => dr == -1 && file_distance == 1,
             },
-            PieceKind::Knight => (file_distance == 1 && rank_distance == 2)
-                || (file_distance == 2 && rank_distance == 1),
-            PieceKind::King => file_distance <= 1 && rank_distance <= 1
-                && (file_distance != 0 || rank_distance != 0),
-            PieceKind::Bishop => file_distance == rank_distance && file_distance != 0
-                && ray_is_clear(position, from, square),
-            PieceKind::Rook => (df == 0) != (dr == 0)
-                && ray_is_clear(position, from, square),
-            PieceKind::Queen => ((file_distance == rank_distance && file_distance != 0)
-                || ((df == 0) != (dr == 0)))
-                && ray_is_clear(position, from, square),
+            PieceKind::Knight => {
+                (file_distance == 1 && rank_distance == 2)
+                    || (file_distance == 2 && rank_distance == 1)
+            }
+            PieceKind::King => {
+                file_distance <= 1
+                    && rank_distance <= 1
+                    && (file_distance != 0 || rank_distance != 0)
+            }
+            PieceKind::Bishop => {
+                file_distance == rank_distance
+                    && file_distance != 0
+                    && ray_is_clear(position, from, square)
+            }
+            PieceKind::Rook => (df == 0) != (dr == 0) && ray_is_clear(position, from, square),
+            PieceKind::Queen => {
+                ((file_distance == rank_distance && file_distance != 0) || ((df == 0) != (dr == 0)))
+                    && ray_is_clear(position, from, square)
+            }
         };
 
-        if attacks { return true; }
+        if attacks {
+            return true;
+        }
     }
     false
 }
@@ -50,7 +64,9 @@ fn ray_is_clear(position: &Position, from: Square, to: Square) -> bool {
     while file != i16::from(to.file()) || rank != i16::from(to.rank()) {
         let index = (rank * 8 + file) as u8;
         let square = Square::from_index(index).expect("ray remains on board");
-        if position.piece_at(square).is_some() { return false; }
+        if position.piece_at(square).is_some() {
+            return false;
+        }
         file += file_step;
         rank += rank_step;
     }
@@ -74,9 +90,21 @@ mod tests {
             Some(Piece::new(Color::Black, PieceKind::Pawn)),
         );
 
-        assert!(is_square_attacked(&position, Square::from_algebraic("f6").unwrap(), Color::White));
-        assert!(is_square_attacked(&position, Square::from_algebraic("e4").unwrap(), Color::Black));
-        assert!(!is_square_attacked(&position, Square::from_algebraic("e4").unwrap(), Color::White));
+        assert!(is_square_attacked(
+            &position,
+            Square::from_algebraic("f6").unwrap(),
+            Color::White
+        ));
+        assert!(is_square_attacked(
+            &position,
+            Square::from_algebraic("e4").unwrap(),
+            Color::Black
+        ));
+        assert!(!is_square_attacked(
+            &position,
+            Square::from_algebraic("e4").unwrap(),
+            Color::White
+        ));
     }
 
     #[test]
@@ -91,8 +119,16 @@ mod tests {
             Some(Piece::new(Color::White, PieceKind::Pawn)),
         );
 
-        assert!(is_square_attacked(&position, Square::from_algebraic("a2").unwrap(), Color::White));
-        assert!(!is_square_attacked(&position, Square::from_algebraic("a4").unwrap(), Color::White));
+        assert!(is_square_attacked(
+            &position,
+            Square::from_algebraic("a2").unwrap(),
+            Color::White
+        ));
+        assert!(!is_square_attacked(
+            &position,
+            Square::from_algebraic("a4").unwrap(),
+            Color::White
+        ));
     }
 
     #[test]
@@ -102,6 +138,10 @@ mod tests {
             Square::from_algebraic("c1").unwrap(),
             Some(Piece::new(Color::Black, PieceKind::Bishop)),
         );
-        assert!(is_square_attacked(&position, Square::from_algebraic("g5").unwrap(), Color::Black));
+        assert!(is_square_attacked(
+            &position,
+            Square::from_algebraic("g5").unwrap(),
+            Color::Black
+        ));
     }
 }

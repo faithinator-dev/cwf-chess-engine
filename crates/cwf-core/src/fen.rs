@@ -63,8 +63,8 @@ impl Position {
                     }
                     file += empty_count as u8;
                 } else {
-                    let piece = Piece::from_fen_letter(character)
-                        .ok_or(FenError::InvalidPlacement)?;
+                    let piece =
+                        Piece::from_fen_letter(character).ok_or(FenError::InvalidPlacement)?;
                     if file >= 8 {
                         return Err(FenError::InvalidPlacement);
                     }
@@ -110,8 +110,8 @@ impl Position {
         let en_passant_target = if fields[3] == "-" {
             None
         } else {
-            let square = Square::from_algebraic(fields[3])
-                .map_err(|_| FenError::InvalidEnPassantSquare)?;
+            let square =
+                Square::from_algebraic(fields[3]).map_err(|_| FenError::InvalidEnPassantSquare)?;
             if square.rank() != 2 && square.rank() != 5 {
                 return Err(FenError::InvalidEnPassantSquare);
             }
@@ -140,7 +140,9 @@ impl Position {
         let mut output = String::new();
 
         for rank in (0_u8..8).rev() {
-            if rank != 7 { output.push('/'); }
+            if rank != 7 {
+                output.push('/');
+            }
             let mut empty = 0_u8;
             for file in 0_u8..8 {
                 let square = Square::from_index(rank * 8 + file).expect("board index");
@@ -155,7 +157,9 @@ impl Position {
                     None => empty += 1,
                 }
             }
-            if empty != 0 { output.push(char::from(b'0' + empty)); }
+            if empty != 0 {
+                output.push(char::from(b'0' + empty));
+            }
         }
 
         output.push_str(match self.side_to_move() {
@@ -165,18 +169,34 @@ impl Position {
 
         let rights = self.castling_rights();
         let mut castling = String::new();
-        if rights.can_castle_king_side(Color::White) { castling.push('K'); }
-        if rights.can_castle_queen_side(Color::White) { castling.push('Q'); }
-        if rights.can_castle_king_side(Color::Black) { castling.push('k'); }
-        if rights.can_castle_queen_side(Color::Black) { castling.push('q'); }
-        if castling.is_empty() { output.push('-'); } else { output.push_str(&castling); }
+        if rights.can_castle_king_side(Color::White) {
+            castling.push('K');
+        }
+        if rights.can_castle_queen_side(Color::White) {
+            castling.push('Q');
+        }
+        if rights.can_castle_king_side(Color::Black) {
+            castling.push('k');
+        }
+        if rights.can_castle_queen_side(Color::Black) {
+            castling.push('q');
+        }
+        if castling.is_empty() {
+            output.push('-');
+        } else {
+            output.push_str(&castling);
+        }
 
         output.push(' ');
         match self.en_passant_target() {
             Some(square) => output.push_str(&square.to_string()),
             None => output.push('-'),
         }
-        output.push_str(&format!(" {} {}", self.halfmove_clock(), self.fullmove_number()));
+        output.push_str(&format!(
+            " {} {}",
+            self.halfmove_clock(),
+            self.fullmove_number()
+        ));
         output
     }
 }

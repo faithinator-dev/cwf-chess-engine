@@ -21,7 +21,9 @@ pub fn generate_legal_moves(position: &Position) -> Result<Vec<Move>, MoveGenera
     let mut candidates = Vec::with_capacity(64);
     for index in 0_u8..64 {
         let from = Square::from_index(index).expect("board index");
-        let Some(piece) = position.piece_at(from) else { continue };
+        let Some(piece) = position.piece_at(from) else {
+            continue;
+        };
         if piece.color() == moving_side {
             generate_piece_moves(position, from, piece, &mut candidates);
         }
@@ -44,17 +46,46 @@ fn generate_piece_moves(position: &Position, from: Square, piece: Piece, moves: 
     match piece.kind() {
         PieceKind::Pawn => generate_pawn_moves(position, from, piece.color(), moves),
         PieceKind::Knight => {
-            for (df, dr) in [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)] {
+            for (df, dr) in [
+                (1, 2),
+                (2, 1),
+                (2, -1),
+                (1, -2),
+                (-1, -2),
+                (-2, -1),
+                (-2, 1),
+                (-1, 2),
+            ] {
                 add_step(position, from, df, dr, moves);
             }
         }
-        PieceKind::Bishop => generate_sliding(position, from, &[(1, 1), (1, -1), (-1, 1), (-1, -1)], moves),
-        PieceKind::Rook => generate_sliding(position, from, &[(1, 0), (-1, 0), (0, 1), (0, -1)], moves),
-        PieceKind::Queen => generate_sliding(position, from, &[(1, 1), (1, -1), (-1, 1), (-1, -1), (1, 0), (-1, 0), (0, 1), (0, -1)], moves),
+        PieceKind::Bishop => {
+            generate_sliding(position, from, &[(1, 1), (1, -1), (-1, 1), (-1, -1)], moves)
+        }
+        PieceKind::Rook => {
+            generate_sliding(position, from, &[(1, 0), (-1, 0), (0, 1), (0, -1)], moves)
+        }
+        PieceKind::Queen => generate_sliding(
+            position,
+            from,
+            &[
+                (1, 1),
+                (1, -1),
+                (-1, 1),
+                (-1, -1),
+                (1, 0),
+                (-1, 0),
+                (0, 1),
+                (0, -1),
+            ],
+            moves,
+        ),
         PieceKind::King => {
             for df in -1..=1 {
                 for dr in -1..=1 {
-                    if df != 0 || dr != 0 { add_step(position, from, df, dr, moves); }
+                    if df != 0 || dr != 0 {
+                        add_step(position, from, df, dr, moves);
+                    }
                 }
             }
             generate_castles(position, from, piece.color(), moves);
@@ -81,7 +112,9 @@ fn generate_pawn_moves(position: &Position, from: Square, color: Color, moves: &
     }
 
     for df in [-1, 1] {
-        let Some(to) = offset_square(from, df, direction) else { continue };
+        let Some(to) = offset_square(from, df, direction) else {
+            continue;
+        };
         if let Some(target) = position.piece_at(to) {
             if target.color() != color && target.kind() != PieceKind::King {
                 add_pawn_move(from, to, true, promotion_rank, moves);
@@ -92,20 +125,47 @@ fn generate_pawn_moves(position: &Position, from: Square, color: Color, moves: &
     }
 }
 
-fn add_pawn_move(from: Square, to: Square, capture: bool, promotion_rank: u8, moves: &mut Vec<Move>) {
+fn add_pawn_move(
+    from: Square,
+    to: Square,
+    capture: bool,
+    promotion_rank: u8,
+    moves: &mut Vec<Move>,
+) {
     if to.rank() == promotion_rank {
-        for promoted in [PieceKind::Queen, PieceKind::Rook, PieceKind::Bishop, PieceKind::Knight] {
-            let kind = if capture { MoveKind::PromotionCapture(promoted) } else { MoveKind::Promotion(promoted) };
+        for promoted in [
+            PieceKind::Queen,
+            PieceKind::Rook,
+            PieceKind::Bishop,
+            PieceKind::Knight,
+        ] {
+            let kind = if capture {
+                MoveKind::PromotionCapture(promoted)
+            } else {
+                MoveKind::Promotion(promoted)
+            };
             moves.push(Move::new(from, to, kind));
         }
     } else {
-        moves.push(Move::new(from, to, if capture { MoveKind::Capture } else { MoveKind::Quiet }));
+        moves.push(Move::new(
+            from,
+            to,
+            if capture {
+                MoveKind::Capture
+            } else {
+                MoveKind::Quiet
+            },
+        ));
     }
 }
 
 fn add_step(position: &Position, from: Square, df: i16, dr: i16, moves: &mut Vec<Move>) {
-    let Some(to) = offset_square(from, df, dr) else { return };
-    let Some(piece) = position.piece_at(from) else { return };
+    let Some(to) = offset_square(from, df, dr) else {
+        return;
+    };
+    let Some(piece) = position.piece_at(from) else {
+        return;
+    };
     match position.piece_at(to) {
         Some(target) if target.color() == piece.color() || target.kind() == PieceKind::King => {}
         Some(_) => moves.push(Move::new(from, to, MoveKind::Capture)),
@@ -113,8 +173,15 @@ fn add_step(position: &Position, from: Square, df: i16, dr: i16, moves: &mut Vec
     }
 }
 
-fn generate_sliding(position: &Position, from: Square, directions: &[(i16, i16)], moves: &mut Vec<Move>) {
-    let Some(piece) = position.piece_at(from) else { return };
+fn generate_sliding(
+    position: &Position,
+    from: Square,
+    directions: &[(i16, i16)],
+    moves: &mut Vec<Move>,
+) {
+    let Some(piece) = position.piece_at(from) else {
+        return;
+    };
     for &(df, dr) in directions {
         let mut distance = 1_i16;
         while let Some(to) = offset_square(from, df * distance, dr * distance) {
@@ -139,7 +206,9 @@ fn generate_castles(position: &Position, from: Square, color: Color, moves: &mut
         Color::Black => ("e8", ("g8", "f8", "h8"), ("c8", "d8", "a8")),
     };
     let home = Square::from_algebraic(home).expect("constant square");
-    if from != home || position.is_in_check(color) != Some(false) { return; }
+    if from != home || position.is_in_check(color) != Some(false) {
+        return;
+    }
 
     let rights = position.castling_rights();
     let opponent = color.opposite();
@@ -150,7 +219,9 @@ fn generate_castles(position: &Position, from: Square, color: Color, moves: &mut
         let rook = Square::from_algebraic(rook_name).expect("constant square");
         if position.piece_at(transit).is_none()
             && position.piece_at(king_to).is_none()
-            && position.piece_at(rook).is_some_and(|p| p.color() == color && p.kind() == PieceKind::Rook)
+            && position
+                .piece_at(rook)
+                .is_some_and(|p| p.color() == color && p.kind() == PieceKind::Rook)
             && !crate::is_square_attacked(position, transit, opponent)
             && !crate::is_square_attacked(position, king_to, opponent)
         {
@@ -161,12 +232,15 @@ fn generate_castles(position: &Position, from: Square, color: Color, moves: &mut
         let (king_to, transit, rook_name) = queen_side;
         let king_to = Square::from_algebraic(king_to).expect("constant square");
         let transit = Square::from_algebraic(transit).expect("constant square");
-        let b_file = Square::from_algebraic(if color == Color::White { "b1" } else { "b8" }).expect("constant square");
+        let b_file = Square::from_algebraic(if color == Color::White { "b1" } else { "b8" })
+            .expect("constant square");
         let rook = Square::from_algebraic(rook_name).expect("constant square");
         if position.piece_at(b_file).is_none()
             && position.piece_at(transit).is_none()
             && position.piece_at(king_to).is_none()
-            && position.piece_at(rook).is_some_and(|p| p.color() == color && p.kind() == PieceKind::Rook)
+            && position
+                .piece_at(rook)
+                .is_some_and(|p| p.color() == color && p.kind() == PieceKind::Rook)
             && !crate::is_square_attacked(position, transit, opponent)
             && !crate::is_square_attacked(position, king_to, opponent)
         {
@@ -178,17 +252,25 @@ fn generate_castles(position: &Position, from: Square, color: Color, moves: &mut
 fn offset_square(from: Square, df: i16, dr: i16) -> Option<Square> {
     let file = i16::from(from.file()) + df;
     let rank = i16::from(from.rank()) + dr;
-    if !(0..8).contains(&file) || !(0..8).contains(&rank) { return None; }
+    if !(0..8).contains(&file) || !(0..8).contains(&rank) {
+        return None;
+    }
     Square::from_index((rank * 8 + file) as u8)
 }
 
 /// Counts all leaf nodes reachable at the requested ply depth.
 pub fn perft(position: &mut Position, depth: u8) -> u64 {
-    if depth == 0 { return 1; }
-    let Ok(moves) = generate_legal_moves(position) else { return 0 };
+    if depth == 0 {
+        return 1;
+    }
+    let Ok(moves) = generate_legal_moves(position) else {
+        return 0;
+    };
     let mut nodes = 0_u64;
     for chess_move in moves {
-        let Ok(undo) = position.make_move(chess_move) else { continue };
+        let Ok(undo) = position.make_move(chess_move) else {
+            continue;
+        };
         nodes = nodes.saturating_add(perft(position, depth - 1));
         position.unmake_move(undo);
     }
@@ -197,11 +279,17 @@ pub fn perft(position: &mut Position, depth: u8) -> u64 {
 
 /// Returns each legal root move and its descendant node count.
 pub fn perft_divide(position: &mut Position, depth: u8) -> Vec<(Move, u64)> {
-    if depth == 0 { return Vec::new(); }
-    let Ok(moves) = generate_legal_moves(position) else { return Vec::new() };
+    if depth == 0 {
+        return Vec::new();
+    }
+    let Ok(moves) = generate_legal_moves(position) else {
+        return Vec::new();
+    };
     let mut result = Vec::with_capacity(moves.len());
     for chess_move in moves {
-        let Ok(undo) = position.make_move(chess_move) else { continue };
+        let Ok(undo) = position.make_move(chess_move) else {
+            continue;
+        };
         let nodes = perft(position, depth - 1);
         position.unmake_move(undo);
         result.push((chess_move, nodes));
@@ -228,7 +316,8 @@ mod tests {
     fn kiwipete_perft_reference_counts() {
         let mut position = Position::from_fen(
             "r3k2r/p1ppqpb1/bn2pnp1/2pPp3/1p2P3/2N2N2/PPQBBPPP/R3K2R w KQkq - 0 1",
-        ).unwrap();
+        )
+        .unwrap();
         let original = position.clone();
         assert_eq!(perft(&mut position, 1), 48);
         assert_eq!(perft(&mut position, 2), 2_039);
@@ -239,7 +328,10 @@ mod tests {
     #[test]
     fn rejects_positions_without_moving_king() {
         let position = Position::empty();
-        assert_eq!(generate_legal_moves(&position), Err(MoveGenerationError::MissingKing(Color::White)));
+        assert_eq!(
+            generate_legal_moves(&position),
+            Err(MoveGenerationError::MissingKing(Color::White))
+        );
     }
 
     #[test]
@@ -247,7 +339,11 @@ mod tests {
         let position = Position::from_fen("k3r3/8/8/8/8/8/4R3/4K3 w - - 0 1").unwrap();
         let moves = generate_legal_moves(&position).unwrap();
         let e2 = Square::from_algebraic("e2").unwrap();
-        assert!(moves.iter().all(|m| m.from() != e2 || m.to().file() == e2.file()));
+        assert!(
+            moves
+                .iter()
+                .all(|m| m.from() != e2 || m.to().file() == e2.file())
+        );
     }
 
     #[test]
@@ -261,17 +357,32 @@ mod tests {
     fn generates_en_passant_and_all_promotion_choices() {
         let ep = Position::from_fen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1").unwrap();
         let ep_moves = generate_legal_moves(&ep).unwrap();
-        assert!(ep_moves.iter().any(|m| m.from() == Square::from_algebraic("e5").unwrap()
-            && m.to() == Square::from_algebraic("d6").unwrap()
-            && m.kind() == MoveKind::EnPassant));
+        assert!(
+            ep_moves
+                .iter()
+                .any(|m| m.from() == Square::from_algebraic("e5").unwrap()
+                    && m.to() == Square::from_algebraic("d6").unwrap()
+                    && m.kind() == MoveKind::EnPassant)
+        );
 
         let promotion = Position::from_fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1").unwrap();
-        let promotions: Vec<PieceKind> = generate_legal_moves(&promotion).unwrap().into_iter()
+        let promotions: Vec<PieceKind> = generate_legal_moves(&promotion)
+            .unwrap()
+            .into_iter()
             .filter_map(|m| match m.kind() {
                 MoveKind::Promotion(kind) => Some(kind),
                 _ => None,
-            }).collect();
-        assert_eq!(promotions, vec![PieceKind::Queen, PieceKind::Rook, PieceKind::Bishop, PieceKind::Knight]);
+            })
+            .collect();
+        assert_eq!(
+            promotions,
+            vec![
+                PieceKind::Queen,
+                PieceKind::Rook,
+                PieceKind::Bishop,
+                PieceKind::Knight
+            ]
+        );
     }
 
     #[test]
