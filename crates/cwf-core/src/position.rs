@@ -267,8 +267,7 @@ impl Position {
                 if moved.kind() != PieceKind::King || destination.is_some() {
                     return Err(MoveError::InvalidCastle);
                 }
-                let layout =
-                    castle_layout(moved.color(), matches!(kind, MoveKind::KingSideCastle));
+                let layout = castle_layout(moved.color(), matches!(kind, MoveKind::KingSideCastle));
                 let allowed = if matches!(kind, MoveKind::KingSideCastle) {
                     self.castling_rights.can_castle_king_side(moved.color())
                 } else {
