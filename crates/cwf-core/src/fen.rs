@@ -79,11 +79,13 @@ impl Position {
             }
         }
 
-        position.side_to_move = match fields[1] {
+        let side_to_move = match fields[1] {
             "w" => Color::White,
             "b" => Color::Black,
             _ => return Err(FenError::InvalidSideToMove),
         };
+
+        position.set_side_to_move(side_to_move);
 
         let mut rights = CastlingRights::NONE;
         if fields[2] != "-" {
@@ -103,9 +105,9 @@ impl Position {
             }
             rights = CastlingRights::new(seen).ok_or(FenError::InvalidCastlingRights)?;
         }
-        position.castling_rights = rights;
+        position.set_castling_rights(rights);
 
-        position.en_passant_target = if fields[3] == "-" {
+        let en_passant_target = if fields[3] == "-" {
             None
         } else {
             let square = Square::from_algebraic(fields[3])
@@ -116,16 +118,20 @@ impl Position {
             Some(square)
         };
 
-        position.halfmove_clock = fields[4]
+        position.set_en_passant_target(en_passant_target);
+
+        let halfmove_clock = fields[4]
             .parse()
             .map_err(|_| FenError::InvalidHalfmoveClock)?;
-        position.fullmove_number = fields[5]
+        let fullmove_number = fields[5]
             .parse()
             .map_err(|_| FenError::InvalidFullmoveNumber)?;
-        if position.fullmove_number == 0 {
+        if fullmove_number == 0 {
             return Err(FenError::InvalidFullmoveNumber);
         }
 
+        position.set_halfmove_clock(halfmove_clock);
+        position.set_fullmove_number(fullmove_number);
         Ok(position)
     }
 
@@ -152,12 +158,12 @@ impl Position {
             if empty != 0 { output.push(char::from(b'0' + empty)); }
         }
 
-        output.push_str(match self.side_to_move {
+        output.push_str(match self.side_to_move() {
             Color::White => " w ",
             Color::Black => " b ",
         });
 
-        let rights = self.castling_rights;
+        let rights = self.castling_rights();
         let mut castling = String::new();
         if rights.can_castle_king_side(Color::White) { castling.push('K'); }
         if rights.can_castle_queen_side(Color::White) { castling.push('Q'); }
@@ -166,11 +172,11 @@ impl Position {
         if castling.is_empty() { output.push('-'); } else { output.push_str(&castling); }
 
         output.push(' ');
-        match self.en_passant_target {
+        match self.en_passant_target() {
             Some(square) => output.push_str(&square.to_string()),
             None => output.push('-'),
         }
-        output.push_str(&format!(" {} {}", self.halfmove_clock, self.fullmove_number));
+        output.push_str(&format!(" {} {}", self.halfmove_clock(), self.fullmove_number()));
         output
     }
 }
