@@ -103,6 +103,23 @@ impl Position {
     pub fn set_halfmove_clock(&mut self, value: u16) { self.halfmove_clock = value; }
     pub const fn fullmove_number(&self) -> u16 { self.fullmove_number }
     pub fn set_fullmove_number(&mut self, value: u16) { self.fullmove_number = value; }
+
+    /// Finds the king belonging to a colour, if the board contains one.
+    pub fn king_square(&self, color: Color) -> Option<Square> {
+        (0_u8..64).find_map(|index| {
+            let square = Square::from_index(index)?;
+            match self.piece_at(square) {
+                Some(piece) if piece.color() == color && piece.kind() == PieceKind::King => Some(square),
+                _ => None,
+            }
+        })
+    }
+
+    /// Returns whether the colour's king is attacked, or None if no king exists.
+    pub fn is_in_check(&self, color: Color) -> Option<bool> {
+        let king = self.king_square(color)?;
+        Some(crate::is_square_attacked(self, king, color.opposite()))
+    }
 }
 
 /// Information required to reverse any successfully applied move exactly.
@@ -437,6 +454,16 @@ mod tests {
         assert!(!rights.can_castle_queen_side(Color::White));
         assert!(rights.can_castle_king_side(Color::Black));
         assert!(rights.can_castle_queen_side(Color::Black));
+    }
+
+    #[test]
+    fn finds_kings_and_reports_check_state() {
+        let position = Position::from_fen("4k3/8/8/8/8/8/4R3/4K3 w - - 0 1").unwrap();
+        assert_eq!(position.king_square(Color::White), Square::from_algebraic("e1").ok());
+        assert_eq!(position.king_square(Color::Black), Square::from_algebraic("e8").ok());
+        assert_eq!(position.is_in_check(Color::Black), Some(true));
+        assert_eq!(position.is_in_check(Color::White), Some(false));
+        assert_eq!(Position::empty().is_in_check(Color::White), None);
     }
 
     #[test]
