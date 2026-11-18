@@ -1,6 +1,7 @@
 [workspace]
-# Crates will be added here as their milestones begin.
-members = []
+members = [
+    "crates/cwf-core",
+]
 resolver = "3"
 
 [workspace.package]
