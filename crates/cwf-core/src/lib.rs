@@ -15,7 +15,7 @@ pub use bitboard::Bitboard;
 pub use chess_move::{Move, MoveKind};
 pub use piece::{Color, Piece, PieceKind};
 pub use fen::FenError;
-pub use position::{CastlingRights, Position};
+pub use position::{CastlingRights, MoveError, MoveUndo, Position};
 pub use square::{Square, SquareParseError};
 
 #[cfg(test)]
