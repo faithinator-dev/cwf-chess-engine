@@ -267,21 +267,28 @@ impl Position {
                 if moved.kind() != PieceKind::King || destination.is_some() {
                     return Err(MoveError::InvalidCastle);
                 }
-                let (king_from, king_to, rook_from, rook_to, empty_squares, allowed) =
+                let layout =
                     castle_layout(moved.color(), matches!(kind, MoveKind::KingSideCastle));
-                if from != king_from || to != king_to || !allowed(self.castling_rights) {
+                let allowed = if matches!(kind, MoveKind::KingSideCastle) {
+                    self.castling_rights.can_castle_king_side(moved.color())
+                } else {
+                    self.castling_rights.can_castle_queen_side(moved.color())
+                };
+                if from != layout.king_from || to != layout.king_to || !allowed {
                     return Err(MoveError::InvalidCastle);
                 }
-                for square in empty_squares {
+                for square in layout.empty_squares {
                     if self.piece_at(square).is_some() {
                         return Err(MoveError::InvalidCastle);
                     }
                 }
-                let rook = self.piece_at(rook_from).ok_or(MoveError::InvalidCastle)?;
+                let rook = self
+                    .piece_at(layout.rook_from)
+                    .ok_or(MoveError::InvalidCastle)?;
                 if rook.kind() != PieceKind::Rook || rook.color() != moved.color() {
                     return Err(MoveError::InvalidCastle);
                 }
-                rook_move = Some((rook_from, rook_to, rook));
+                rook_move = Some((layout.rook_from, layout.rook_to, rook));
             }
             MoveKind::Promotion(promoted) | MoveKind::PromotionCapture(promoted) => {
                 if moved.kind() != PieceKind::Pawn
@@ -395,38 +402,29 @@ impl Position {
     }
 }
 
-fn castle_layout(
-    color: Color,
-    king_side: bool,
-) -> (
-    Square,
-    Square,
-    Square,
-    Square,
-    Vec<Square>,
-    fn(CastlingRights) -> bool,
-) {
+struct CastleLayout {
+    king_from: Square,
+    king_to: Square,
+    rook_from: Square,
+    rook_to: Square,
+    empty_squares: [Square; 3],
+}
+
+fn castle_layout(color: Color, king_side: bool) -> CastleLayout {
     let (king_from, king_to, rook_from, rook_to, empty_names) = match (color, king_side) {
-        (Color::White, true) => ("e1", "g1", "h1", "f1", vec!["f1", "g1"]),
-        (Color::White, false) => ("e1", "c1", "a1", "d1", vec!["b1", "c1", "d1"]),
-        (Color::Black, true) => ("e8", "g8", "h8", "f8", vec!["f8", "g8"]),
-        (Color::Black, false) => ("e8", "c8", "a8", "d8", vec!["b8", "c8", "d8"]),
+        (Color::White, true) => ("e1", "g1", "h1", "f1", ["f1", "g1", "g1"]),
+        (Color::White, false) => ("e1", "c1", "a1", "d1", ["b1", "c1", "d1"]),
+        (Color::Black, true) => ("e8", "g8", "h8", "f8", ["f8", "g8", "g8"]),
+        (Color::Black, false) => ("e8", "c8", "a8", "d8", ["b8", "c8", "d8"]),
     };
     let from = |name| Square::from_algebraic(name).expect("constant square");
-    let allowed: fn(CastlingRights) -> bool = match (color, king_side) {
-        (Color::White, true) => |r| r.can_castle_king_side(Color::White),
-        (Color::White, false) => |r| r.can_castle_queen_side(Color::White),
-        (Color::Black, true) => |r| r.can_castle_king_side(Color::Black),
-        (Color::Black, false) => |r| r.can_castle_queen_side(Color::Black),
-    };
-    (
-        from(king_from),
-        from(king_to),
-        from(rook_from),
-        from(rook_to),
-        empty_names.into_iter().map(from).collect(),
-        allowed,
-    )
+    CastleLayout {
+        king_from: from(king_from),
+        king_to: from(king_to),
+        rook_from: from(rook_from),
+        rook_to: from(rook_to),
+        empty_squares: empty_names.map(from),
+    }
 }
 
 impl Default for Position {
