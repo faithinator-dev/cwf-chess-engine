@@ -128,7 +128,6 @@ pub struct MoveUndo {
     from: Square,
     to: Square,
     moved: Piece,
-    placed: Piece,
     captured: Option<(Square, Piece)>,
     rook_move: Option<(Square, Square, Piece)>,
     side: Color,
@@ -255,7 +254,7 @@ impl Position {
         }
 
         let undo = MoveUndo {
-            from, to, moved, placed, captured, rook_move,
+            from, to, moved, captured, rook_move,
             side: self.side_to_move,
             castling: self.castling_rights,
             en_passant: self.en_passant_target,
