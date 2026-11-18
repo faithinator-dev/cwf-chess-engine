@@ -51,3 +51,10 @@ Profile before adding low-level complexity. Bitboards and magic-bitboard tables 
 
 ## Architecture decision records
 Record major decisions under `docs/DECISIONS/` with context, alternatives, decision, consequences, and validation plan.
+
+
+## Current core rules pipeline
+
+`cwf-core` now owns structural position state, FEN, geometric attack queries, reversible move application, and legal move generation. Legal generation builds pseudo-legal candidates, applies each candidate to a temporary position, and rejects moves that leave the moving king attacked. Castling additionally checks the king's origin, transit, and destination squares. Recursive perft and root divide are exposed from the same crate for rules validation.
+
+This first legal generator prioritizes clarity and regression coverage over speed. It clones positions while filtering candidates; later optimization must preserve the perft reference suite.
