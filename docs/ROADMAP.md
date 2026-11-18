@@ -23,7 +23,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Handle castling rights, attacked transit squares, en passant, and all four promotion choices.
 - [x] Add recursive perft and root perft-divide helpers.
 - [x] Add initial-position and Kiwipete reference-count tests, plus pin/castling regressions.
-- [ ] Obtain a successful CI run for formatting, Clippy, and the complete workspace test suite.
+- [x] Obtain a successful CI run for formatting, Clippy, and the complete workspace test suite.
 
 **Exit gate:** required perft suites and edge-case regressions pass in CI.
 
