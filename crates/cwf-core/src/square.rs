@@ -12,11 +12,7 @@ impl Square {
     pub const COUNT: usize = 64;
 
     pub const fn from_index(index: u8) -> Option<Self> {
-        if index < 64 {
-            Some(Self(index))
-        } else {
-            None
-        }
+        if index < 64 { Some(Self(index)) } else { None }
     }
 
     pub const fn index(self) -> u8 {
