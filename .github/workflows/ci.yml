@@ -38,3 +38,24 @@ jobs:
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
           done
           echo "All required foundation files are present."
+
+  rust:
+    name: Rust formatting, lint, and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
