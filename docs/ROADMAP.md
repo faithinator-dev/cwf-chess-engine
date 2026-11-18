@@ -18,8 +18,14 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 **Exit gate:** position round-trips and state restoration tests pass.
 
 ## 0.2 — Legal move generation
-Generate pseudo-legal moves and filter self-check; cover castling, en passant, and promotions; add perft and divide tooling; compare standard reference counts.
-**Exit gate:** required perft suites and edge-case regressions pass.
+- [x] Generate piece moves using board geometry.
+- [x] Filter moves that leave the moving king in check.
+- [x] Handle castling rights, attacked transit squares, en passant, and all four promotion choices.
+- [x] Add recursive perft and root perft-divide helpers.
+- [x] Add initial-position and Kiwipete reference-count tests, plus pin/castling regressions.
+- [ ] Obtain a successful CI run for formatting, Clippy, and the complete workspace test suite.
+
+**Exit gate:** required perft suites and edge-case regressions pass in CI.
 
 ## 0.3 — First playable engine
 Add a simple legal-move selector, terminal-position detection, complete-game tests, and reproducible transcripts.
