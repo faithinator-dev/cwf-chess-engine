@@ -1,0 +1,12 @@
+[package]
+name = "cwf-core"
+description = "Core chess types and position state for the CodeWithFaith Chess Engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[lib]
+name = "cwf_core"
+path = "src/lib.rs"
