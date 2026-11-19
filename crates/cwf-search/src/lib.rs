@@ -207,7 +207,7 @@ fn quiescence(
         moves.retain(|chess_move| {
             matches!(
                 chess_move.kind(),
-                MoveKind::Capture | MoveKind::EnPassant | MoveKind::PromotionCapture(_)
+                MoveKind::Capture | MoveKind::EnPassant | MoveKind::Promotion(_) | MoveKind::PromotionCapture(_)
             )
         });
     }
