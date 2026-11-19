@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.3 implementation — deterministic legal move selection, terminal-position detection, self-play runner, and cross-platform CI binaries are being added. The new milestone is not complete until GitHub Actions passes.
+**Status:** 0.3 implementation committed — deterministic legal move selection, terminal-position detection, self-play runner, and cross-platform CI packaging are in place. CI verification is still pending.
 **License:** Apache-2.0.
 
 ## Mission
