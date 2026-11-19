@@ -58,7 +58,7 @@ pub const fn can_claim_fifty_move_draw(position: &Position) -> bool {
 /// square colour. It deliberately does not guess at more complex cases.
 pub fn has_insufficient_material(position: &Position) -> bool {
     let mut bishops = 0_u8;
-    let mut bishop_square_colour = None;
+    let mut bishop_square_colour: Option<u8> = None;
     let mut non_king_pieces = 0_u8;
 
     for index in 0_u8..64 {
@@ -111,7 +111,7 @@ mod tests {
             "7k/8/8/8/8/8/8/7K w - - 0 1",
             "7k/8/8/8/8/8/8/6BK w - - 0 1",
             "7k/8/8/8/8/8/8/5N1K w - - 0 1",
-            "7k/8/8/8/8/8/8/2B2B1K w - - 0 1",
+            "7k/8/8/8/8/4B3/8/2B4K w - - 0 1",
         ] {
             let position = Position::from_fen(fen).unwrap();
             assert!(has_insufficient_material(&position), "{fen}");
