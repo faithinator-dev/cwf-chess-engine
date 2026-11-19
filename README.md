@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.9 implementation committed; CI verification and 1.0 release gates are pending. The last fully confirmed CI run was #109 for the earlier 0.6 baseline.
+**Status:** 0.9 search implementation plus repetition-aware game-history support committed; fresh CI verification and 1.0 release gates are pending.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta/PVS search, a bounded transposition table, killer/history move ordering, and quiescence. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
+`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, rules-level outcome detection, and game-history tracking for threefold/fivefold repetition. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta/PVS search, a bounded transposition table for history-free searches, killer/history move ordering, quiescence, and path-aware threefold repetition scoring. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
 
 ## Roadmap
 
