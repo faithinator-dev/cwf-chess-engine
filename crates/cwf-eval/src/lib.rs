@@ -113,7 +113,9 @@ fn opening_score(position: &Position, color: Color) -> i32 {
             PieceKind::Bishop if !bishop_home.contains(&index) => developed_bishops += 1,
             PieceKind::Queen if index != queen_home => queen_developed = true,
             PieceKind::King if king_castled_squares.contains(&index) => king_castled = true,
-            PieceKind::Pawn if [3, 4].contains(&square.file()) && [3, 4].contains(&square.rank()) => {
+            PieceKind::Pawn
+                if [3, 4].contains(&square.file()) && [3, 4].contains(&square.rank()) =>
+            {
                 central_pawns += 1;
             }
             _ => {}
