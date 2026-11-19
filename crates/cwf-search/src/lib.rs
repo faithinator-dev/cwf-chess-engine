@@ -380,7 +380,9 @@ fn quiescence(
                 continue;
             }
             let replies = generate_legal_moves(&child).ok()?;
-            let score = if replies.is_empty() {
+            let score = if child.halfmove_clock() >= 150 || has_insufficient_material(&child) {
+                0
+            } else if replies.is_empty() {
                 if child.is_in_check(child.side_to_move()) == Some(true) {
                     MATE_SCORE - i32::from(ply.saturating_add(1))
                 } else {
@@ -504,6 +506,32 @@ mod tests {
         );
         assert_eq!(result.completed_depth, 2);
         assert!(result.nodes > 0);
+    }
+
+    #[test]
+    fn quiescence_at_its_limit_still_escapes_check() {
+        let mut position =
+            Position::from_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1").unwrap();
+        assert_eq!(position.is_in_check(cwf_core::Color::White), Some(true));
+        let stop = AtomicBool::new(false);
+        let mut context = SearchContext {
+            stop: &stop,
+            started: Instant::now(),
+            deadline: None,
+            nodes: 0,
+            transpositions: HashMap::new(),
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; 4096]; 2],
+        };
+        let score = quiescence(
+            &mut position,
+            MAX_QUIESCENCE_PLY,
+            -INFINITY,
+            INFINITY,
+            &mut context,
+        )
+        .expect("checked position should have a legal evasion");
+        assert!(score > -INFINITY);
     }
 
     #[test]
