@@ -93,7 +93,7 @@ pub fn run_uci() {
                     Ok((next_position, next_history)) => {
                         position = next_position;
                         position_history = next_history;
-                    },
+                    }
                     Err(error) => println!("info string position error: {error}"),
                 }
             }
@@ -101,15 +101,21 @@ pub fn run_uci() {
                 stop_and_wait(&receiver, &mut pending, &mut active);
                 let limits = parse_go_limits(&command, position.side_to_move());
                 let search_position = position.clone();
-                let previous_positions = position_history[..position_history.len().saturating_sub(1)].to_vec();
+                let previous_positions =
+                    position_history[..position_history.len().saturating_sub(1)].to_vec();
                 let stop = Arc::new(AtomicBool::new(false));
                 let worker_stop = Arc::clone(&stop);
                 let worker_sender = sender.clone();
                 let id = next_search_id;
                 next_search_id = next_search_id.saturating_add(1);
                 let handle = thread::spawn(move || {
-                    let result = search_with_history(&search_position, limits, &worker_stop, &previous_positions)
-                        .map_err(|error| format!("{error:?}"));
+                    let result = search_with_history(
+                        &search_position,
+                        limits,
+                        &worker_stop,
+                        &previous_positions,
+                    )
+                    .map_err(|error| format!("{error:?}"));
                     let _ = worker_sender.send(Event::SearchFinished { id, result });
                 });
                 active = Some(ActiveSearch { id, stop, handle });
@@ -361,7 +367,6 @@ mod tests {
         assert_eq!(position, Position::startpos());
     }
 
-    
     #[test]
     fn tracks_repeated_positions_in_uci_move_history() {
         let command = "position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8";
