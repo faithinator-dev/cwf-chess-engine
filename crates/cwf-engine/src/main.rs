@@ -3,7 +3,7 @@ use std::sync::atomic::AtomicBool;
 
 use cwf_core::Position;
 use cwf_engine::{play_self_game, run_baseline_match};
-use cwf_search::{SearchLimits, search};
+use cwf_search::{SearchLimits, search_with_history};
 use cwf_uci::run_uci;
 
 fn run_bench(depth: u8) -> ExitCode {
@@ -29,13 +29,14 @@ fn run_bench(depth: u8) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-        let result = match search(
+        let result = match search_with_history(
             &position,
             SearchLimits {
                 max_depth: depth,
                 move_time: None,
             },
             &AtomicBool::new(false),
+            &[],
         ) {
             Ok(result) => result,
             Err(error) => {
