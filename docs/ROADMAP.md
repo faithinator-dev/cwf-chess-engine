@@ -92,7 +92,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [ ] Verify formatting, Clippy, full tests, and UCI behaviour in CI.
 - [ ] Benchmark node counts and playing results against the pre-table baseline.
 
-**Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, repetition-aware draw handling, and benchmark-driven sizing remain future work. Hashing currently recomputes from the board rather than updating incrementally.
+**Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, repetition-aware draw handling, and benchmark-driven sizing remain future work. The core Zobrist hash recomputes from the board and excludes clocks; the search-table key additionally includes the halfmove clock because the automatic 75-move draw affects search scores.
 
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
