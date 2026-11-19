@@ -1,6 +1,6 @@
 # Contributing
 
-CWF Engine prioritizes correctness, clarity, and measured performance. The current phase is Sprint 1: project foundations before engine implementation.
+CWF Engine prioritizes correctness, clarity, and measured performance. The engine is in active pre-1.0 development. Keep `main` buildable and use focused changes with regression tests.
 
 ## Setup
 Install stable Rust using https://www.rust-lang.org/tools/install, then verify:
@@ -35,7 +35,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 ```
 
-These workspace checks become applicable as crates are added.
+Run these checks before submitting changes; CI runs the workspace gates on pushes and pull requests.
 
 ## Decisions
 Significant architecture changes should have a record in `docs/DECISIONS/` describing context, alternatives, decision, consequences, and validation.
