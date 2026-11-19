@@ -85,9 +85,7 @@ fn main() -> ExitCode {
         }
         "--match" => {
             let Some(baseline_path) = args.next() else {
-                eprintln!(
-                    "Usage: cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]"
-                );
+                eprintln!("Usage: cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]");
                 return ExitCode::from(2);
             };
             let parse =
