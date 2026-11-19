@@ -294,9 +294,9 @@ fn negamax(
         let (child_score, _) = first_result?;
         let mut score = -child_score;
         if move_index > 0 && score > alpha && score < beta {
-            context.repetition_history.push(child_hash);
+            context.push_repetition(child_hash);
             let research = negamax(&mut child, depth - 1, next_ply, -beta, -alpha, context);
-            context.repetition_history.pop();
+            context.pop_repetition();
             let (child_score, _) = research?;
             score = -child_score;
         }
@@ -476,7 +476,7 @@ fn quiescence(
                 continue;
             }
             let child_hash = child.zobrist_hash();
-            context.repetition_history.push(child_hash);
+            context.push_repetition(child_hash);
             let repeated = context.repetition_aware
                 && context
                     .repetition_history
@@ -497,7 +497,7 @@ fn quiescence(
                 } else {
                     -evaluate_for_side_to_move(&child)
                 };
-            context.repetition_history.pop();
+            context.pop_repetition();
             best = best.max(score);
         }
         return Some(best);
@@ -528,9 +528,9 @@ fn quiescence(
             continue;
         }
         let child_hash = child.zobrist_hash();
-        context.repetition_history.push(child_hash);
+        context.push_repetition(child_hash);
         let child_result = quiescence(&mut child, ply.saturating_add(1), -beta, -alpha, context);
-        context.repetition_history.pop();
+        context.pop_repetition();
         let score = -child_result?;
         if score >= beta {
             return Some(beta);
@@ -718,6 +718,7 @@ mod tests {
             history: [[0; 4096]; 2],
             repetition_history: vec![],
             repetition_aware: false,
+            repetition_context_key: 0,
         };
         let killer = Move::new(
             cwf_core::Square::from_algebraic("e2").unwrap(),
@@ -743,6 +744,7 @@ mod tests {
             history: [[0; 4096]; 2],
             repetition_history: vec![],
             repetition_aware: false,
+            repetition_context_key: 0,
         };
         let quiet = Move::new(
             cwf_core::Square::from_algebraic("g1").unwrap(),
@@ -778,6 +780,7 @@ mod tests {
             history: [[0; 4096]; 2],
             repetition_history: vec![],
             repetition_aware: false,
+            repetition_context_key: 0,
         };
         let mut first_position = position.clone();
         let first = negamax(&mut first_position, 3, 0, -INFINITY, INFINITY, &mut context)
