@@ -4,7 +4,9 @@
 //! inferred from a single Position. The fifty-move rule is exposed as a claim
 //! check; the seventy-five-move rule is automatic.
 
-use crate::{Color, GameHistory, MoveGenerationError, PieceKind, Position, Square, generate_legal_moves};
+use crate::{
+    Color, GameHistory, MoveGenerationError, PieceKind, Position, Square, generate_legal_moves,
+};
 
 /// The current rules-level status of a position.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
