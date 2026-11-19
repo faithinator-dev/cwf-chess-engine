@@ -1,7 +1,7 @@
-//! Iterative-deepening negamax search with alpha-beta pruning.
+//! Iterative-deepening negamax search with alpha-beta and principal variation search.
 //!
-//! This is the first real search baseline. It prioritizes correctness and
-//! transparent behavior; transposition tables and advanced ordering come later.
+//! The implementation combines a bounded transposition table, tactical move
+//! ordering, killer/history heuristics, and bounded quiescence search.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -361,7 +361,31 @@ fn quiescence(
 
     let stand_pat = evaluate_for_side_to_move(position);
     if ply >= MAX_QUIESCENCE_PLY {
-        return Some(stand_pat);
+        if !in_check {
+            return Some(stand_pat);
+        }
+
+        // Never stand pat while in check. At the hard quiescence limit, make
+        // one final legal-evasion pass and score the resulting positions.
+        let mut best = -INFINITY;
+        for chess_move in moves {
+            let mut child = position.clone();
+            if child.make_move(chess_move).is_err() {
+                continue;
+            }
+            let replies = generate_legal_moves(&child).ok()?;
+            let score = if replies.is_empty() {
+                if child.is_in_check(child.side_to_move()) == Some(true) {
+                    MATE_SCORE - i32::from(ply.saturating_add(1))
+                } else {
+                    0
+                }
+            } else {
+                -evaluate_for_side_to_move(&child)
+            };
+            best = best.max(score);
+        }
+        return Some(best);
     }
     if !in_check {
         if stand_pat >= beta {
@@ -474,6 +498,30 @@ mod tests {
         );
         assert_eq!(result.completed_depth, 2);
         assert!(result.nodes > 0);
+    }
+
+    #[test]
+    fn killer_move_is_prioritised_among_quiet_moves() {
+        let position = Position::startpos();
+        let stop = AtomicBool::new(false);
+        let mut context = SearchContext {
+            stop: &stop,
+            started: Instant::now(),
+            deadline: None,
+            nodes: 0,
+            transpositions: HashMap::new(),
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; 4096]; 2],
+        };
+        let killer = Move::new(
+            cwf_core::Square::from_algebraic("e2").unwrap(),
+            cwf_core::Square::from_algebraic("e4").unwrap(),
+            MoveKind::DoublePawnPush,
+        );
+        context.killers[0][0] = Some(killer);
+        let mut moves = generate_legal_moves(&position).unwrap();
+        order_moves_with_heuristics(&position, &mut moves, &context, 0);
+        assert_eq!(moves.first(), Some(&killer));
     }
 
     #[test]
