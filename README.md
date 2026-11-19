@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.6 implementation committed — iterative-deepening search, classical evaluation, and a UCI executable are implemented. GitHub Actions verification is pending.
+**Status:** 0.6 implemented and CI-verified — iterative-deepening search, classical evaluation, UCI protocol support, tests, and Linux/Windows/macOS release builds passed GitHub Actions run #109.
 **License:** Apache-2.0.
 
 ## Mission
