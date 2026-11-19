@@ -273,14 +273,9 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
         }
     }
 
+    let fallback_depth = if infinite || move_time.is_some() { 64 } else { 4 };
     SearchLimits {
-        max_depth: depth.unwrap_or(if infinite {
-            64
-        } else if move_time.is_some() {
-            64
-        } else {
-            4
-        }),
+        max_depth: depth.unwrap_or(fallback_depth),
         move_time,
     }
 }
