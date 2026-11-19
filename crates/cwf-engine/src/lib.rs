@@ -1,6 +1,6 @@
 //! Game orchestration for the first playable CWF Engine milestone.
 
-use cwf_core::{GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status};
+use cwf_core::{GameHistory, GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status_with_history};
 use std::sync::atomic::AtomicBool;
 
 use cwf_search::{SearchLimits, search};
@@ -37,9 +37,10 @@ impl From<MoveError> for GameError {
 /// position or at max_plies. A zero limit returns the unchanged position.
 pub fn play_self_game(mut position: Position, max_plies: usize) -> Result<GameRecord, GameError> {
     let mut transcript = Vec::with_capacity(max_plies.min(256));
+    let mut history = GameHistory::new(&position);
 
     for _ in 0..max_plies {
-        match game_status(&position)? {
+        match game_status_with_history(&position, &history)? {
             GameStatus::Ongoing => {}
             terminal => {
                 return Ok(GameRecord {
@@ -63,9 +64,10 @@ pub fn play_self_game(mut position: Position, max_plies: usize) -> Result<GameRe
         ))?;
         transcript.push(format_coordinate_move(chess_move));
         position.make_move(chess_move)?;
+        history.record(&position);
     }
 
-    let status = match game_status(&position)? {
+    let status = match game_status_with_history(&position, &history)? {
         GameStatus::Ongoing => None,
         terminal => Some(terminal),
     };
