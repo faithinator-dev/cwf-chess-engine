@@ -20,7 +20,7 @@ The actual Rust dependency graph must be acyclic. The core must not depend on hi
 Square, piece, move, and position representations; FEN; attack detection; legal move generation; make/unmake; rule-state hashing; perft. No search strategy, evaluation heuristics, or UCI I/O.
 
 ### cwf-search
-The current implementation provides iterative-deepening negamax, alpha-beta/PVS, a bounded transposition table for history-free searches, capture quiescence, killer/history quiet-move ordering, depth/time limits, cancellation, and repetition-aware search. UCI passes hashes for the supplied move sequence. Since repetition scores depend on the path, repetition-aware searches disable transposition-table score reuse. Aspiration windows, SEE, incremental hashing, optimized table storage, and richer instrumentation remain future work.
+The current implementation provides iterative-deepening negamax, alpha-beta/PVS, a bounded transposition table with repetition-context-aware keys, capture quiescence, killer/history quiet-move ordering, depth/time limits, cancellation, and repetition-aware search. UCI passes hashes for the supplied move sequence. Repetition-aware searches include a signature of the position-history multiset in the transposition key, preventing score reuse across different repetition contexts. Aspiration windows, SEE, incremental hashing, optimized table storage, and richer instrumentation remain future work.
 
 ### cwf-eval
 Static evaluation, material and piece-square terms, later mobility/king-safety/pawn-structure terms, tuning tools, and a future experimental NNUE interface.
@@ -42,7 +42,7 @@ Preserve piece placement, side to move, castling rights, en-passant state, halfm
 5. Quiescence.
 6. Transposition table.
 7. PVS and killer/history move ordering.
-8. Repetition-aware search with path history; transposition-table reuse disabled in this mode.
+8. Repetition-aware search with path history and context-sensitive transposition keys.
 9. Further pruning after validation.
 10. Parallel search after a stable single-threaded baseline.
 

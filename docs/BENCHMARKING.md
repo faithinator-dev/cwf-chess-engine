@@ -44,6 +44,6 @@ Run the benchmark command with a release build:
 cargo run --release -p cwf-engine -- --bench 5
 ```
 
-The optional depth is an integer from 1 to 12 and defaults to 5. The command prints CSV rows for four fixed positions: the initial position, a developed opening, a simplified endgame, and a mate-in-one position. Each row includes completed depth, score, node count, elapsed milliseconds, approximate NPS, and best move.
+The optional depth is an integer from 1 to 12 and defaults to 5. The command runs the repetition-aware search API with an empty prior game history and prints CSV rows for four fixed positions: the initial position, a developed opening, a simplified endgame, and a mate-in-one position. Each row includes completed depth, score, node count, elapsed milliseconds, approximate NPS, and best move.
 
 For a valid before/after comparison, use the same machine, Rust toolchain, release profile, depth, and source position set. Repeat the command several times and compare node counts separately from elapsed time; NPS is sensitive to machine load and timer resolution. This command is a search microbenchmark, not a playing-strength or Elo test.

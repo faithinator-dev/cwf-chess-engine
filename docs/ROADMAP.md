@@ -110,7 +110,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 ## 0.95 — Repetition and draw-history correctness
 - [x] Track position hashes through supplied UCI move histories.
 - [x] Score threefold repetitions as draws inside repetition-aware search.
-- [x] Disable transposition-table score reuse when path-dependent repetition context is active.
+- [x] Include a repetition-history multiset signature in transposition keys so scores are not reused across different repetition contexts.
 - [x] Detect claimable threefold repetition and automatic fivefold repetition in core game history.
 - [x] Stop self-play games on automatic fivefold repetition.
 - [x] Verify repetition and draw-rule regressions in CI run #191.

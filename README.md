@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** repetition-aware 0.9 engine passes full CI on current main commit `f04936d` (run #191); controlled match testing and desktop-GUI release validation remain before 1.0.
+**Status:** repetition-aware 0.9 engine passes full CI on engine commit `e6b29c7` (run #210); the diagnostic 0.8 match is tied 2–2 with four draws, and desktop-GUI validation remains before 1.0.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, rules-level outcome detection, and game-history tracking for threefold/fivefold repetition. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta/PVS search, a bounded transposition table for history-free searches, killer/history move ordering, quiescence, and path-aware threefold repetition scoring. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
+`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, rules-level outcome detection, and game-history tracking for threefold/fivefold repetition. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta/PVS search, a bounded transposition table with repetition-context-aware keys, killer/history move ordering, quiescence, and path-aware threefold repetition scoring. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
 
 ## Roadmap
 
@@ -45,7 +45,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-Run the reproducible fixed-position benchmark with `cargo run --release -p cwf-engine -- --bench 5`. See the [dependency and license audit](docs/DEPENDENCY_AUDIT.md), [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md), plus the [1.0 release checklist](docs/RELEASE_CHECKLIST.md).
+Run the reproducible fixed-position benchmark with `cargo run --release -p cwf-engine -- --bench 5`, or compare builds with `cwf-engine --match`. See the [dependency and license audit](docs/DEPENDENCY_AUDIT.md), [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md), plus the [1.0 release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Development setup
 

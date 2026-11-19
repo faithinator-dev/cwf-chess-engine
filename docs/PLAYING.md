@@ -4,7 +4,7 @@
 
 The executable now starts in UCI mode by default. It reads commands from standard input and writes protocol responses to standard output. It supports the UCI handshake, readiness checks, start-position and FEN positions, coordinate move histories, depth-limited search, move-time search, basic clock allocation, stopping a search, and clean shutdown.
 
-The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, killer/history quiet-move ordering, bounded quiescence, a handcrafted classical evaluation, and repetition-aware draw scoring. Transposition-table score reuse is disabled in repetition-aware UCI searches because repeated-position draws depend on game history. It is a development engine, not a strength-rated opponent.
+The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, killer/history quiet-move ordering, bounded quiescence, a handcrafted classical evaluation, and repetition-aware draw scoring. UCI search uses a repetition-history signature in its transposition keys, so cached scores are only reused when the repetition context matches. It is a development engine, not a strength-rated opponent.
 
 ## Download the Windows executable without installing Rust
 
@@ -14,7 +14,7 @@ The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, k
 4. Extract the ZIP. It contains cwf-engine.exe.
 5. Keep the extracted executable in a folder you can find.
 
-CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #191](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44442049106). They are unsigned development binaries, not installers.
+CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #210](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44443871563). They are unsigned development binaries, not installers.
 
 ## Connect it to a chess GUI
 

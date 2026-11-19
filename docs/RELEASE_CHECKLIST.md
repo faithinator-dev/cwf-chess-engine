@@ -3,7 +3,7 @@
 This checklist is intentionally evidence-based. Do not tag or describe a build as stable 1.0 until every required gate below has a recorded passing result.
 
 ## 1. Source and build quality
-- [x] GitHub Actions formatting check passes on verification commit `f04936d` (run #191).
+- [x] GitHub Actions formatting check passes on verification commit `f04936d` (run #210).
 - [x] Clippy passes for the complete workspace with warnings denied (run #191).
 - [x] All workspace tests pass (run #191).
 - [x] Linux, Windows, and macOS release executables build successfully (run #191).
@@ -22,8 +22,8 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 ## 3. Search quality and safety
 - [x] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
 - [x] Search cancellation returns the last completed iteration or a legal fallback.
-- [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #191.
-- [ ] Color-balanced engine matches are recorded; no Elo claim is made without a sufficiently large, controlled sample.
+- [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #210.
+- [x] Eight color-balanced diagnostic matches against 0.8 are recorded in run #210 (2 current wins, 2 baseline wins, 4 draws); sample is too small for an Elo claim.
 - [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
@@ -44,6 +44,6 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #191 on commit `f04936d`. Two release gates remain: color-balanced playing-strength matches against a documented baseline, and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
+**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #210 on engine commit `e6b29c7`. Two release gates remain: a larger controlled playing-strength sample (the eight-game diagnostic is not statistically sufficient) and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.
