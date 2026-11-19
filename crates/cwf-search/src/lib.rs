@@ -124,6 +124,13 @@ pub fn search(
     Ok(result)
 }
 
+fn transposition_key(position: &Position) -> u64 {
+    // The 75-move rule depends on this clock, so include it in the search key
+    // even though the core position hash intentionally excludes move clocks.
+    position.zobrist_hash()
+        ^ u64::from(position.halfmove_clock()).wrapping_mul(HALF_MOVE_KEY_FACTOR)
+}
+
 fn negamax(
     position: &mut Position,
     depth: u8,
@@ -157,10 +164,7 @@ fn negamax(
     }
 
     let original_alpha = alpha;
-    // The 75-move rule depends on this clock, so include it in the search key
-    // even though the core position hash intentionally excludes move clocks.
-    let key = position.zobrist_hash()
-        ^ u64::from(position.halfmove_clock()).wrapping_mul(HALF_MOVE_KEY_FACTOR);
+    let key = transposition_key(position);
     let cached = context.transpositions.get(&key).copied();
     if let Some(entry) = cached.filter(|entry| entry.depth >= depth) {
         let score = score_from_table(entry.score, ply);
@@ -389,6 +393,15 @@ mod tests {
         );
         assert_eq!(result.completed_depth, 2);
         assert!(result.nodes > 0);
+    }
+
+    #[test]
+    fn transposition_key_distinguishes_the_automatic_draw_clock() {
+        let mut early = Position::startpos();
+        let mut near_draw = early.clone();
+        near_draw.set_halfmove_clock(149);
+        assert_eq!(early.zobrist_hash(), near_draw.zobrist_hash());
+        assert_ne!(transposition_key(&early), transposition_key(&near_draw));
     }
 
     #[test]
