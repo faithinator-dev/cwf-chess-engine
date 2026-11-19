@@ -30,7 +30,8 @@ jobs:
             README.md LICENSE NOTICE CONTRIBUTING.md SECURITY.md
             Cargo.toml Cargo.lock rust-toolchain.toml
             docs/PROJECT_SPEC.md docs/ARCHITECTURE.md docs/ROADMAP.md docs/RELEASE_CHECKLIST.md
-            docs/TESTING_STRATEGY.md docs/BENCHMARKING.md docs/PLAYING.md docs/UCI.md docs/DEPENDENCY_AUDIT.md docs/DEPENDENCY_AUDIT.md
+            docs/TESTING_STRATEGY.md docs/BENCHMARKING.md docs/PLAYING.md docs/UCI.md
+            docs/DEPENDENCY_AUDIT.md docs/MATCH_TESTING.md
           )
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
@@ -110,6 +111,36 @@ jobs:
           grep -q '^uciok$' uci-eof-output.txt
           grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-eof-output.txt
           cat uci-eof-output.txt
+  baseline-match:
+    name: Color-balanced diagnostic match against 0.8
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out current engine
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build current release engine
+        run: cargo build --release -p cwf-engine
+      - name: Check out 0.8 baseline
+        uses: actions/checkout@v6
+        with:
+          ref: e7beb187673f59d69615a37c2c15068865993ffe
+          path: baseline-src
+      - name: Build 0.8 baseline engine
+        run: cargo build --release --manifest-path baseline-src/Cargo.toml -p cwf-engine
+      - name: Run eight color-balanced games
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 300s ./target/release/cwf-engine --match baseline-src/target/release/cwf-engine 8 3 80 | tee match-results.txt
+          grep -q '^summary,' match-results.txt
+      - name: Upload diagnostic match results
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-match-vs-0.8
+          path: match-results.txt
+          retention-days: 14
   build-binaries:
     name: Build runnable engine (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
