@@ -25,6 +25,7 @@ pub fn choose_move(position: &Position) -> Result<Option<Move>, MoveGenerationEr
 
         let score = match game_status(&next)? {
             GameStatus::Checkmate { winner } if winner == position.side_to_move() => 1_000_000,
+            GameStatus::Stalemate => -1_000_000,
             _ => move_preference_score(position, chess_move),
         };
 
