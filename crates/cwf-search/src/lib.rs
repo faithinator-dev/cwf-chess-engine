@@ -56,6 +56,7 @@ struct SearchContext<'a> {
     history: [[i32; 4096]; 2],
     repetition_history: Vec<u64>,
     repetition_aware: bool,
+    repetition_context_key: u64,
 }
 
 #[derive(Clone, Copy)]
@@ -74,6 +75,30 @@ enum Bound {
 }
 
 impl SearchContext<'_> {
+    fn push_repetition(&mut self, hash: u64) {
+        self.repetition_history.push(hash);
+        self.repetition_context_key = self
+            .repetition_context_key
+            .wrapping_add(repetition_history_salt(hash));
+    }
+
+    fn pop_repetition(&mut self) {
+        if let Some(hash) = self.repetition_history.pop() {
+            self.repetition_context_key = self
+                .repetition_context_key
+                .wrapping_sub(repetition_history_salt(hash));
+        }
+    }
+
+    fn transposition_key(&self, position: &Position) -> u64 {
+        let key = transposition_key(position);
+        if self.repetition_aware {
+            key ^ self.repetition_context_key
+        } else {
+            key
+        }
+    }
+
     fn should_stop(&self) -> bool {
         self.stop.load(Ordering::Relaxed)
             || self
@@ -92,7 +117,8 @@ pub fn search(
 }
 
 /// Searches with hashes of positions that occurred before the root position.
-/// Transposition-table score reuse is disabled because repetition is path-dependent.
+/// The transposition key includes a repetition-history signature so cached scores
+/// are not reused across paths with different repetition possibilities.
 pub fn search_with_history(
     position: &Position,
     limits: SearchLimits,
@@ -113,6 +139,7 @@ fn search_internal(
     let deadline = limits.move_time.map(|duration| started + duration);
     let mut repetition_history = previous_positions.to_vec();
     repetition_history.push(position.zobrist_hash());
+    let repetition_context_key = repetition_context_key(&repetition_history);
     let mut context = SearchContext {
         stop,
         started,
@@ -123,6 +150,7 @@ fn search_internal(
         history: [[0; 4096]; 2],
         repetition_history,
         repetition_aware,
+        repetition_context_key,
     };
     let mut result = SearchResult {
         best_move: generate_legal_moves(position)?.into_iter().next(),
@@ -161,6 +189,19 @@ fn is_threefold_repetition(position: &Position, history: &[u64]) -> bool {
         .filter(|candidate| **candidate == hash)
         .count()
         >= 3
+}
+
+fn repetition_history_salt(hash: u64) -> u64 {
+    let mut value = hash.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    value ^ (value >> 31)
+}
+
+fn repetition_context_key(history: &[u64]) -> u64 {
+    history.iter().fold(0_u64, |key, hash| {
+        key.wrapping_add(repetition_history_salt(*hash))
+    })
 }
 
 fn transposition_key(position: &Position) -> u64 {
@@ -210,12 +251,8 @@ fn negamax(
     }
 
     let original_alpha = alpha;
-    let key = transposition_key(position);
-    let cached = if context.repetition_aware {
-        None
-    } else {
-        context.transpositions.get(&key).copied()
-    };
+    let key = context.transposition_key(position);
+    let cached = context.transpositions.get(&key).copied();
     if let Some(entry) = cached.filter(|entry| entry.depth >= depth) {
         let score = score_from_table(entry.score, ply);
         match entry.bound {
@@ -246,14 +283,14 @@ fn negamax(
 
         let next_ply = ply.saturating_add(1);
         let child_hash = child.zobrist_hash();
-        context.repetition_history.push(child_hash);
+        context.push_repetition(child_hash);
         let first_result = if move_index == 0 {
             negamax(&mut child, depth - 1, next_ply, -beta, -alpha, context)
         } else {
             // PVS first tests later moves with a null window.
             negamax(&mut child, depth - 1, next_ply, -alpha - 1, -alpha, context)
         };
-        context.repetition_history.pop();
+        context.pop_repetition();
         let (child_score, _) = first_result?;
         let mut score = -child_score;
         if move_index > 0 && score > alpha && score < beta {
@@ -285,20 +322,18 @@ fn negamax(
     } else {
         Bound::Exact
     };
-    if !context.repetition_aware {
-        if context.transpositions.len() >= MAX_TT_ENTRIES {
-            context.transpositions.clear();
-        }
-        context.transpositions.insert(
-            key,
-            TranspositionEntry {
-                depth,
-                score: score_to_table(best_score, ply),
-                bound,
-                best_move,
-            },
-        );
+    if context.transpositions.len() >= MAX_TT_ENTRIES {
+        context.transpositions.clear();
     }
+    context.transpositions.insert(
+        key,
+        TranspositionEntry {
+            depth,
+            score: score_to_table(best_score, ply),
+            bound,
+            best_move,
+        },
+    );
     Some((best_score, best_move))
 }
 
@@ -567,12 +602,27 @@ mod tests {
             history: [[0; 4096]; 2],
             repetition_history: vec![root_hash, repeated_hash, repeated_hash, repeated_hash],
             repetition_aware: true,
+            repetition_context_key: repetition_context_key(&[
+                root_hash,
+                repeated_hash,
+                repeated_hash,
+                repeated_hash,
+            ]),
         };
 
         let result = negamax(&mut repeated_child, 2, 1, -INFINITY, INFINITY, &mut context).unwrap();
 
         assert_eq!(result, (0, None));
         assert!(context.transpositions.is_empty());
+    }
+
+    #[test]
+    fn repetition_context_key_uses_position_occurrence_multiset() {
+        let first = repetition_context_key(&[11, 22, 22]);
+        let same_multiset = repetition_context_key(&[22, 11, 22]);
+        let different_multiset = repetition_context_key(&[11, 22, 33]);
+        assert_eq!(first, same_multiset);
+        assert_ne!(first, different_multiset);
     }
 
     #[test]
@@ -641,6 +691,7 @@ mod tests {
             history: [[0; 4096]; 2],
             repetition_history: vec![],
             repetition_aware: false,
+            repetition_context_key: 0,
         };
         let score = quiescence(
             &mut position,
