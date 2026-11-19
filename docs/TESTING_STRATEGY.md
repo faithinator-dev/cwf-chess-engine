@@ -21,7 +21,7 @@ Test that the baseline selector always returns a generated legal move, finds a m
 Search returns a legal move when one exists; terminal positions are reported correctly; depth/time limits are respected; tactical positions behave sensibly; root state is unchanged; deterministic mode repeats consistently. Add regression coverage for transposition-table bound reuse, mate-score normalization, PVS re-searches, killer/history ordering, and quiescence while in check.
 
 ## UCI tests
-Test `uci`, `isready`, `ucinewgame`, startpos and FEN setup, move lists, `go`, `stop`, `quit`, legal bestmove output, repeated sessions, and interruption.
+Test `uci`, `isready`, `ucinewgame`, startpos and FEN setup, move lists, repetition history across knight cycles, `go`, `stop`, `quit`, legal bestmove output, repeated sessions, and interruption.
 
 ## Match testing
 Use fixed hardware and documented time controls. Play repeated games with colors balanced. Compare each candidate with the previous known-good version. Document openings, game logs, W/D/L, and uncertainty. A tiny sample is not evidence of a reliable rating change. External engines may be opponents under their own terms; do not copy their code.
