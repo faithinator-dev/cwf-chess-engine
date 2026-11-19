@@ -569,15 +569,7 @@ mod tests {
             repetition_aware: true,
         };
 
-        let result = negamax(
-            &mut repeated_child,
-            2,
-            1,
-            -INFINITY,
-            INFINITY,
-            &mut context,
-        )
-        .unwrap();
+        let result = negamax(&mut repeated_child, 2, 1, -INFINITY, INFINITY, &mut context).unwrap();
 
         assert_eq!(result, (0, None));
         assert!(context.transpositions.is_empty());
