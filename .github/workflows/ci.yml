@@ -29,7 +29,7 @@ jobs:
           files=(
             README.md LICENSE NOTICE CONTRIBUTING.md SECURITY.md
             Cargo.toml rust-toolchain.toml
-            docs/PROJECT_SPEC.md docs/ARCHITECTURE.md docs/ROADMAP.md
+            docs/PROJECT_SPEC.md docs/ARCHITECTURE.md docs/ROADMAP.md docs/RELEASE_CHECKLIST.md
             docs/TESTING_STRATEGY.md docs/BENCHMARKING.md docs/PLAYING.md docs/UCI.md
           )
           for file in "${files[@]}"; do
