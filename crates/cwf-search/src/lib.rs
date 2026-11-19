@@ -17,6 +17,7 @@ const MATE_SCORE: i32 = 30_000;
 const INFINITY: i32 = 32_000;
 const MAX_QUIESCENCE_PLY: u8 = 8;
 const MAX_TT_ENTRIES: usize = 65_536;
+const HALF_MOVE_KEY_FACTOR: u64 = 0x9e37_79b9_7f4a_7c15;
 
 /// Search limits supported by the engine API.
 #[derive(Clone, Copy, Debug)]
@@ -156,7 +157,10 @@ fn negamax(
     }
 
     let original_alpha = alpha;
-    let key = position.zobrist_hash();
+    // The 75-move rule depends on this clock, so include it in the search key
+    // even though the core position hash intentionally excludes move clocks.
+    let key = position.zobrist_hash()
+        ^ u64::from(position.halfmove_clock()).wrapping_mul(HALF_MOVE_KEY_FACTOR);
     let cached = context.transpositions.get(&key).copied();
     if let Some(entry) = cached.filter(|entry| entry.depth >= depth) {
         let score = score_from_table(entry.score, ply);
