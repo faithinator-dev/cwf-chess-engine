@@ -81,7 +81,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'uci\nisready\nposition startpos\ngo depth 2\nquit\n' | cargo run -p cwf-engine -- --uci > uci-output.txt
+          { printf 'uci\nisready\nposition startpos\ngo depth 2\n'; sleep 1; printf 'quit\n'; } | cargo run -p cwf-engine -- --uci > uci-output.txt
+          grep -q '^uciok$' uci-output.txt
+          grep -q '^readyok$' uci-output.txt
+          grep -q '^info depth 2 ' uci-output.txt
+          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-output.txt
           grep -q '^uciok$' uci-output.txt
           grep -q '^readyok$' uci-output.txt
           grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-output.txt
