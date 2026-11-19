@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.6 implemented and CI-verified — iterative-deepening search, classical evaluation, UCI protocol support, tests, and Linux/Windows/macOS release builds passed GitHub Actions run #109.
+**Status:** 0.9 implementation committed; CI verification and 1.0 release gates are pending. The last fully confirmed CI run was #109 for the earlier 0.6 baseline.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta search and quiescence. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
+`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta/PVS search, a bounded transposition table, killer/history move ordering, and quiescence. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
 
 ## Roadmap
 
@@ -38,11 +38,14 @@ Build a strong, portable chess engine with correctness, performance, and playing
 - **0.4** Search improvements
 - **0.5** Classical evaluation
 - **0.6** UCI executable
+- **0.7** Opening principles
+- **0.8** Position hashing and transposition table
+- **0.9** PVS and search ordering
 - **1.0** Stable, independently tested engine
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-See [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
+See [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md), plus the [1.0 release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Development setup
 
