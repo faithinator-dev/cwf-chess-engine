@@ -1,7 +1,8 @@
 use std::process::ExitCode;
 
 use cwf_core::Position;
-use cwf_engine::{play_self_game, uci::run_uci};
+use cwf_engine::play_self_game;
+use cwf_uci::run_uci;
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
