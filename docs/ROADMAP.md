@@ -55,7 +55,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Add bishop-pair bonus.
 - [x] Provide side-to-move score conversion and evaluation tests.
 
-**Scope note:** mobility, detailed king safety, pawn-structure analysis, tuning, and match-based comparisons remain future evaluation improvements.
+**Scope note:** mobility, detailed king safety, pawn-structure analysis, tuning, and match-based comparisons remain future evaluation improvements. A first opening-principles layer is tracked separately below.
 
 **Exit gate:** deterministic evaluation tests pass and scores are documented as a baseline, not an Elo claim.
 
@@ -70,6 +70,17 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Obtain a successful GitHub Actions run for formatting, Clippy, workspace tests, UCI smoke test, and Windows/Linux/macOS release builds (run #109).
 
 **Exit gate:** stable sessions and correct supported search-limit handling verified in CI.
+
+## 0.7 — Opening principles
+- [x] Add a phase-weighted opening score that fades after move twelve.
+- [x] Reward developing knights and bishops away from their original squares.
+- [x] Reward central pawns on the d/e files on ranks four/five.
+- [x] Reward a king that has castled and discourage premature queen development.
+- [x] Add regression tests for minor-piece development and early queen movement.
+- [ ] Validate the changes with CI and color-balanced opening test games.
+- [ ] Add opening-position test fixtures and compare move choices before/after the evaluation change.
+
+**Scope note:** these are lightweight evaluation preferences, not a forced opening book or proof of stronger play. Measure results in games before tuning the weights.
 
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
