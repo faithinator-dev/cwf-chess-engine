@@ -190,14 +190,12 @@ fn quiescence(
 
     let in_check = position.is_in_check(position.side_to_move()) == Some(true);
     let stand_pat = evaluate_for_side_to_move(position);
+    if ply >= MAX_QUIESCENCE_PLY { return Some(stand_pat); }
     if !in_check {
         if stand_pat >= beta {
             return Some(beta);
         }
         alpha = alpha.max(stand_pat);
-        if ply >= MAX_QUIESCENCE_PLY {
-            return Some(alpha);
-        }
     }
 
     let mut moves = generate_legal_moves(position).ok()?;
