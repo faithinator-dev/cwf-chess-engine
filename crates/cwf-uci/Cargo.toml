@@ -1,0 +1,12 @@
+[package]
+name = "cwf-uci"
+description = "Universal Chess Interface protocol adapter for CWF Engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+cwf-core = { path = "../cwf-core" }
+cwf-search = { path = "../cwf-search" }
