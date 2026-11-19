@@ -71,12 +71,11 @@ mod tests {
 
     #[test]
     fn same_position_has_same_hash_and_clocks_are_ignored() {
-        let mut first = Position::startpos();
+        let first = Position::startpos();
         let mut second = first.clone();
         second.set_halfmove_clock(42);
         second.set_fullmove_number(27);
         assert_eq!(hash_position(&first), hash_position(&second));
-        assert_eq!(hash_position(&first), hash_position(&first));
     }
 
     #[test]
@@ -96,9 +95,10 @@ mod tests {
         let position = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1").unwrap();
         let side = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1").unwrap();
         let rights = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQ - 0 1").unwrap();
+        let no_ep = Position::from_fen("r3k2r/8/8/3pP3/8/8/8/R3K2R w KQkq - 0 1").unwrap();
         let ep = Position::from_fen("r3k2r/8/8/3pP3/8/8/8/R3K2R w KQkq d6 0 1").unwrap();
         assert_ne!(hash_position(&position), hash_position(&side));
         assert_ne!(hash_position(&position), hash_position(&rights));
-        assert_ne!(hash_position(&position), hash_position(&ep));
+        assert_ne!(hash_position(&no_ep), hash_position(&ep));
     }
 }
