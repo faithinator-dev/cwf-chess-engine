@@ -1,13 +1,17 @@
 use std::process::ExitCode;
 
 use cwf_core::Position;
-use cwf_engine::play_self_game;
+use cwf_engine::{play_self_game, uci::run_uci};
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
-    let command = args.next().unwrap_or_else(|| "--help".to_owned());
+    let command = args.next().unwrap_or_else(|| "--uci".to_owned());
 
     match command.as_str() {
+        "--uci" => {
+            run_uci();
+            ExitCode::SUCCESS
+        }
         "--self-play" => {
             let max_plies = match args.next() {
                 Some(value) => match value.parse::<usize>() {
@@ -23,19 +27,12 @@ fn main() -> ExitCode {
             match play_self_game(Position::startpos(), max_plies) {
                 Ok(record) => {
                     println!("CodeWithFaith Chess Engine — deterministic self-play");
-                    println!("Starting position: standard chess initial position");
                     for (index, chess_move) in record.moves.iter().enumerate() {
-                        if index % 2 == 0 {
-                            print!("{}. ", index / 2 + 1);
-                        }
+                        if index % 2 == 0 { print!("{}. ", index / 2 + 1); }
                         print!("{chess_move} ");
-                        if index % 2 == 1 {
-                            println!();
-                        }
+                        if index % 2 == 1 { println!(); }
                     }
-                    if record.moves.len() % 2 == 1 {
-                        println!();
-                    }
+                    if record.moves.len() % 2 == 1 { println!(); }
                     println!("Plies played: {}", record.moves.len());
                     println!(
                         "Result: {}",
@@ -54,12 +51,13 @@ fn main() -> ExitCode {
             }
         }
         "--help" | "-h" | "help" => {
-            println!("CWF Engine — first playable milestone");
+            println!("CodeWithFaith Chess Engine");
             println!();
             println!("Usage:");
+            println!("  cwf-engine [--uci]");
             println!("  cwf-engine --self-play [MAX_PLIES]");
             println!();
-            println!("Runs a deterministic engine-vs-itself game and prints the move transcript.");
+            println!("With no arguments, the engine starts in UCI mode.");
             ExitCode::SUCCESS
         }
         _ => {
