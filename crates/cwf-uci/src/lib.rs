@@ -369,6 +369,12 @@ mod tests {
     }
 
     #[test]
+    fn zero_movetime_is_preserved_as_an_immediate_deadline() {
+        let limits = parse_go_limits("go movetime 0", cwf_core::Color::White);
+        assert_eq!(limits.move_time, Some(Duration::ZERO));
+    }
+
+    #[test]
     fn parses_depth_and_movetime_limits() {
         let depth = parse_go_limits("go depth 7", cwf_core::Color::White);
         assert_eq!(depth.max_depth, 7);
