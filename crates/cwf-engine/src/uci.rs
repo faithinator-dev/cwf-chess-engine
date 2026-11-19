@@ -149,6 +149,13 @@ fn stop_and_wait(
                 }
                 break;
             }
+            Ok(Event::InputClosed) => {
+                if let Some(search) = active.take() {
+                    search.stop.store(true, Ordering::Relaxed);
+                    let _ = search.handle.join();
+                }
+                break;
+            }
             Ok(Event::SearchFinished {
                 id: finished_id,
                 result,
