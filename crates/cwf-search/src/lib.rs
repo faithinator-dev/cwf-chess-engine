@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use cwf_core::{
-    GameStatus, Move, MoveGenerationError, MoveKind, PieceKind, Position, game_status,
-    generate_legal_moves,
+    Move, MoveGenerationError, MoveKind, PieceKind, Position, generate_legal_moves,
+    has_insufficient_material,
 };
 use cwf_eval::evaluate_for_side_to_move;
 
@@ -117,19 +117,6 @@ fn negamax(
     }
     context.nodes = context.nodes.saturating_add(1);
 
-    if position.halfmove_clock() >= 150
-        || matches!(
-            game_status(position).ok(),
-            Some(GameStatus::DrawByInsufficientMaterial)
-        )
-    {
-        return Some((0, None));
-    }
-
-    if depth == 0 {
-        return quiescence(position, ply, alpha, beta, context).map(|score| (score, None));
-    }
-
     let mut moves = generate_legal_moves(position).ok()?;
     if moves.is_empty() {
         return Some((
@@ -140,6 +127,13 @@ fn negamax(
             },
             None,
         ));
+    }
+    if position.halfmove_clock() >= 150 || has_insufficient_material(position) {
+        return Some((0, None));
+    }
+
+    if depth == 0 {
+        return quiescence(position, ply, alpha, beta, context).map(|score| (score, None));
     }
     order_moves(position, &mut moves);
 
@@ -200,14 +194,6 @@ fn quiescence(
         alpha = alpha.max(stand_pat);
     }
 
-    let mut moves = generate_legal_moves(position).ok()?;
-    if moves.is_empty() {
-        return Some(if in_check {
-            -MATE_SCORE + i32::from(ply)
-        } else {
-            alpha
-        });
-    }
     if !in_check {
         moves.retain(|chess_move| {
             matches!(
@@ -269,6 +255,7 @@ const fn piece_value(kind: PieceKind) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cwf_core::{GameStatus, game_status};
 
     #[test]
     fn finds_mate_in_one() {
