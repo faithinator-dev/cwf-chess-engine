@@ -28,8 +28,16 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 **Exit gate:** required perft suites and edge-case regressions pass in CI.
 
 ## 0.3 — First playable engine
-Add a simple legal-move selector, terminal-position detection, complete-game tests, and reproducible transcripts.
-**Exit gate:** no illegal moves in the agreed test-game suite.
+- [x] Add a deterministic legality-first move selector (baseline only; not a strength claim).
+- [x] Detect checkmate, stalemate, conservative insufficient-material cases, and the automatic seventy-five-move draw.
+- [x] Expose the fifty-move rule as a claim check rather than an automatic result.
+- [x] Add self-play orchestration and coordinate-notation game transcripts.
+- [x] Add terminal-game and transcript-legality regression tests.
+- [x] Add a command-line self-play demo and CI smoke test.
+- [x] Configure Linux, Windows, and macOS release executable artifacts.
+- [ ] Obtain a successful GitHub Actions run for formatting, Clippy, tests, smoke test, and all three binary builds.
+
+**Exit gate:** no illegal moves in the test-game suite; terminal outcomes and cross-platform builds verified in CI.
 
 ## 0.4 — Search foundation
 Implement negamax/alpha-beta, iterative deepening, move ordering, quiescence, and search instrumentation.
