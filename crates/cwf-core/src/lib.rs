@@ -11,6 +11,7 @@ mod movegen;
 mod piece;
 mod position;
 mod square;
+mod zobrist;
 
 pub use attacks::is_square_attacked;
 pub use bitboard::Bitboard;
