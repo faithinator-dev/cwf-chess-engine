@@ -397,7 +397,7 @@ mod tests {
 
     #[test]
     fn transposition_key_distinguishes_the_automatic_draw_clock() {
-        let mut early = Position::startpos();
+        let early = Position::startpos();
         let mut near_draw = early.clone();
         near_draw.set_halfmove_clock(149);
         assert_eq!(early.zobrist_hash(), near_draw.zobrist_hash());
