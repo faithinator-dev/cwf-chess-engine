@@ -87,7 +87,7 @@ pub fn evaluate(position: &Position) -> i32 {
 
 /// A lightweight opening-principles score, in centipawns.
 fn opening_score(position: &Position, color: Color) -> i32 {
-    let (knight_home, bishop_home, queen_home, king_castled) = match color {
+    let (knight_home, bishop_home, queen_home, king_castled_squares) = match color {
         Color::White => ([1, 6], [2, 5], 3, [2, 6]),
         Color::Black => ([57, 62], [58, 61], 59, [58, 62]),
     };
@@ -112,7 +112,7 @@ fn opening_score(position: &Position, color: Color) -> i32 {
             PieceKind::Knight if !knight_home.contains(&index) => developed_knights += 1,
             PieceKind::Bishop if !bishop_home.contains(&index) => developed_bishops += 1,
             PieceKind::Queen if index != queen_home => queen_developed = true,
-            PieceKind::King if king_castled.contains(&index) => king_castled = true,
+            PieceKind::King if king_castled_squares.contains(&index) => king_castled = true,
             PieceKind::Pawn if [3, 4].contains(&square.file()) && [3, 4].contains(&square.rank()) => {
                 central_pawns += 1;
             }
