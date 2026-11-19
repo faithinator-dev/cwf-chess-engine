@@ -310,6 +310,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn promotion_moves_use_the_required_uci_suffix() {
+        let position = Position::from_fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1").unwrap();
+        let promotion = generate_legal_moves(&position)
+            .unwrap()
+            .into_iter()
+            .find(|chess_move| {
+                matches!(
+                    chess_move.kind(),
+                    cwf_core::MoveKind::Promotion(cwf_core::PieceKind::Queen)
+                )
+            })
+            .unwrap();
+        assert_eq!(format_uci_move(promotion), "a7a8q");
+    }
+
+    #[test]
+    fn allocates_clock_for_black_to_move() {
+        let limits = parse_go_limits(
+            "go wtime 30000 btime 12000 winc 1000 binc 200",
+            cwf_core::Color::Black,
+        );
+        assert_eq!(limits.move_time, Some(Duration::from_millis(550)));
+    }
+
+    #[test]
     fn parses_start_position_and_uci_move_sequence() {
         let position = parse_position("position startpos moves e2e4 e7e5 g1f3").unwrap();
         assert_eq!(position.side_to_move(), cwf_core::Color::Black);
