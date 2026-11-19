@@ -86,7 +86,9 @@ impl UciOpponent {
         let mut line = String::new();
         loop {
             line.clear();
-            let bytes = self.output.read_line(&mut line)
+            let bytes = self
+                .output
+                .read_line(&mut line)
                 .map_err(|error| format!("UCI read failed: {error}"))?;
             if bytes == 0 {
                 return Err("baseline engine exited during search".to_owned());
