@@ -133,7 +133,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          timeout 300s ./target/release/cwf-engine --match baseline-src/target/release/cwf-engine 8 3 80 | tee match-results.txt
+          timeout 300s ./target/release/cwf-engine --match baseline-src/target/release/cwf-engine 8 3 100 | tee match-results.txt
           grep -q '^summary,' match-results.txt
       - name: Upload diagnostic match results
         uses: actions/upload-artifact@v4
