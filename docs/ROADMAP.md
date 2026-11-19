@@ -82,6 +82,18 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 
 **Scope note:** these are lightweight evaluation preferences, not a forced opening book or proof of stronger play. Measure results in games before tuning the weights.
 
+## 0.8 — Position hashing and transposition table
+- [x] Add deterministic Zobrist-style hashing for piece placement, side to move, castling rights, and en-passant file.
+- [x] Exclude move clocks from the position hash.
+- [x] Add a bounded search transposition table with exact/lower/upper bounds.
+- [x] Normalize mate scores when storing and probing table entries.
+- [x] Reuse cached best moves for move ordering.
+- [x] Add hash-state and transposition-reuse regression tests.
+- [ ] Verify formatting, Clippy, full tests, and UCI behaviour in CI.
+- [ ] Benchmark node counts and playing results against the pre-table baseline.
+
+**Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, repetition-aware draw handling, and benchmark-driven sizing remain future work. Hashing currently recomputes from the board rather than updating incrementally.
+
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
 **Exit gate:** all criteria pass; no unsupported rating claim.
