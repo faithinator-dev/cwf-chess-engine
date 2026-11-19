@@ -14,6 +14,9 @@ For selected positions and every legal move: save position/hash, make move, unma
 ## Property and regression tests
 Where useful, test FEN round-trips, make/unmake invariants, hash consistency, and the invariant that no legal move leaves the moving side's king in check. Every fixed bug should receive a regression test.
 
+## First playable engine tests
+Test that the baseline selector always returns a generated legal move, finds a mate-in-one in a fixed position, and returns no move in terminal positions. Test complete short games, replay every coordinate move against the legal move list, and verify the final FEN. Keep deterministic transcripts as regressions. Draw detection tests distinguish claimable fifty-move draws from automatic seventy-five-move draws; repetition is not inferred without game history.
+
 ## Search tests
 Search returns a legal move when one exists; terminal positions are reported correctly; depth/node/time limits are respected; tactical positions behave sensibly; root state is unchanged; deterministic mode repeats consistently.
 
