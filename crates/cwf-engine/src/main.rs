@@ -28,11 +28,17 @@ fn main() -> ExitCode {
                 Ok(record) => {
                     println!("CodeWithFaith Chess Engine — deterministic self-play");
                     for (index, chess_move) in record.moves.iter().enumerate() {
-                        if index % 2 == 0 { print!("{}. ", index / 2 + 1); }
+                        if index % 2 == 0 {
+                            print!("{}. ", index / 2 + 1);
+                        }
                         print!("{chess_move} ");
-                        if index % 2 == 1 { println!(); }
+                        if index % 2 == 1 {
+                            println!();
+                        }
                     }
-                    if record.moves.len() % 2 == 1 { println!(); }
+                    if record.moves.len() % 2 == 1 {
+                        println!();
+                    }
                     println!("Plies played: {}", record.moves.len());
                     println!(
                         "Result: {}",

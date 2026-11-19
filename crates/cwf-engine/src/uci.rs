@@ -17,7 +17,10 @@ use crate::format_coordinate_move;
 
 enum Event {
     Command(String),
-    SearchFinished { id: u64, result: Result<SearchResult, String> },
+    SearchFinished {
+        id: u64,
+        result: Result<SearchResult, String>,
+    },
 }
 
 struct ActiveSearch {
@@ -34,7 +37,9 @@ pub fn run_uci() {
         for line in io::stdin().lock().lines() {
             match line {
                 Ok(line) => {
-                    if input_sender.send(Event::Command(line)).is_err() { break; }
+                    if input_sender.send(Event::Command(line)).is_err() {
+                        break;
+                    }
                 }
                 Err(_) => break,
             }
@@ -61,7 +66,9 @@ pub fn run_uci() {
         };
 
         let mut parts = command.split_whitespace();
-        let Some(verb) = parts.next() else { continue; };
+        let Some(verb) = parts.next() else {
+            continue;
+        };
 
         match verb {
             "uci" => {
@@ -111,7 +118,9 @@ pub fn run_uci() {
 
 fn clear_finished_search(id: u64, active: &mut Option<ActiveSearch>) {
     if active.as_ref().is_some_and(|search| search.id == id) {
-        if let Some(search) = active.take() { let _ = search.handle.join(); }
+        if let Some(search) = active.take() {
+            let _ = search.handle.join();
+        }
     }
 }
 
@@ -120,19 +129,28 @@ fn stop_and_wait(
     pending: &mut VecDeque<String>,
     active: &mut Option<ActiveSearch>,
 ) {
-    let Some(search) = active.as_ref() else { return; };
+    let Some(search) = active.as_ref() else {
+        return;
+    };
     search.stop.store(true, Ordering::Relaxed);
 
     while let Some(id) = active.as_ref().map(|search| search.id) {
         match receiver.recv() {
             Ok(Event::Command(command)) => pending.push_back(command),
-            Ok(Event::SearchFinished { id: finished_id, result }) => {
+            Ok(Event::SearchFinished {
+                id: finished_id,
+                result,
+            }) => {
                 emit_search_result(result);
                 clear_finished_search(finished_id, active);
-                if finished_id == id { break; }
+                if finished_id == id {
+                    break;
+                }
             }
             Err(_) => {
-                if let Some(search) = active.take() { let _ = search.handle.join(); }
+                if let Some(search) = active.take() {
+                    let _ = search.handle.join();
+                }
                 break;
             }
         }
@@ -143,10 +161,15 @@ fn emit_search_result(result: Result<SearchResult, String>) {
     match result {
         Ok(result) => {
             let elapsed_ms = result.elapsed.as_millis();
-            let nps = if elapsed_ms == 0 { result.nodes } else {
+            let nps = if elapsed_ms == 0 {
+                result.nodes
+            } else {
                 result.nodes.saturating_mul(1000) / elapsed_ms as u64
             };
-            let pv = result.best_move.map(format_coordinate_move).unwrap_or_else(|| "0000".to_owned());
+            let pv = result
+                .best_move
+                .map(format_coordinate_move)
+                .unwrap_or_else(|| "0000".to_owned());
             println!(
                 "info depth {} score cp {} nodes {} nps {} time {} pv {}",
                 result.completed_depth, result.score_cp, result.nodes, nps, elapsed_ms, pv
@@ -162,13 +185,17 @@ fn emit_search_result(result: Result<SearchResult, String>) {
 
 fn parse_position(command: &str) -> Result<Position, String> {
     let tokens: Vec<&str> = command.split_whitespace().collect();
-    if tokens.len() < 2 { return Err("expected startpos or fen".to_owned()); }
+    if tokens.len() < 2 {
+        return Err("expected startpos or fen".to_owned());
+    }
     let moves_index = tokens.iter().position(|token| *token == "moves");
     let base_end = moves_index.unwrap_or(tokens.len());
     let mut position = match tokens[1] {
         "startpos" => Position::startpos(),
         "fen" => {
-            if base_end < 8 { return Err("FEN requires six fields".to_owned()); }
+            if base_end < 8 {
+                return Err("FEN requires six fields".to_owned());
+            }
             Position::from_fen(&tokens[2..base_end].join(" "))
                 .map_err(|error| format!("invalid FEN: {error}"))?
         }
@@ -179,10 +206,12 @@ fn parse_position(command: &str) -> Result<Position, String> {
         for notation in &tokens[index + 1..] {
             let legal = generate_legal_moves(&position)
                 .map_err(|error| format!("cannot generate legal moves: {error:?}"))?;
-            let chess_move = legal.into_iter()
+            let chess_move = legal
+                .into_iter()
                 .find(|candidate| format_coordinate_move(*candidate) == *notation)
                 .ok_or_else(|| format!("illegal or unrecognized move: {notation}"))?;
-            position.make_move(chess_move)
+            position
+                .make_move(chess_move)
                 .map_err(|error| format!("could not apply move {notation}: {error:?}"))?;
         }
     }
@@ -201,7 +230,9 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
 
     let mut index = 1;
     while index < tokens.len() {
-        let value = tokens.get(index + 1).and_then(|value| value.parse::<u64>().ok());
+        let value = tokens
+            .get(index + 1)
+            .and_then(|value| value.parse::<u64>().ok());
         match tokens[index] {
             "depth" => depth = value.map(|value| value.clamp(1, 64) as u8),
             "movetime" => move_time = value.map(Duration::from_millis),
@@ -212,7 +243,12 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
             "infinite" => infinite = true,
             _ => {}
         }
-        if value.is_some() && matches!(tokens[index], "depth" | "movetime" | "wtime" | "btime" | "winc" | "binc") {
+        if value.is_some()
+            && matches!(
+                tokens[index],
+                "depth" | "movetime" | "wtime" | "btime" | "winc" | "binc"
+            )
+        {
             index += 1;
         }
         index += 1;
@@ -225,12 +261,20 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
         };
         if let Some(remaining) = remaining {
             let allocation = (remaining / 30).saturating_add(increment.saturating_mul(3) / 4);
-            move_time = Some(Duration::from_millis(allocation.clamp(10, remaining.max(10))));
+            move_time = Some(Duration::from_millis(
+                allocation.clamp(10, remaining.max(10)),
+            ));
         }
     }
 
     SearchLimits {
-        max_depth: depth.unwrap_or(if infinite { 64 } else if move_time.is_some() { 64 } else { 4 }),
+        max_depth: depth.unwrap_or(if infinite {
+            64
+        } else if move_time.is_some() {
+            64
+        } else {
+            4
+        }),
         move_time,
     }
 }
@@ -243,7 +287,13 @@ mod tests {
     fn parses_start_position_and_uci_move_sequence() {
         let position = parse_position("position startpos moves e2e4 e7e5 g1f3").unwrap();
         assert_eq!(position.side_to_move(), cwf_core::Color::Black);
-        assert_eq!(position.piece_at(cwf_core::Square::from_algebraic("f3").unwrap()).unwrap().kind(), cwf_core::PieceKind::Knight);
+        assert_eq!(
+            position
+                .piece_at(cwf_core::Square::from_algebraic("f3").unwrap())
+                .unwrap()
+                .kind(),
+            cwf_core::PieceKind::Knight
+        );
     }
 
     #[test]
