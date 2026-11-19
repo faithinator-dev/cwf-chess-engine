@@ -309,6 +309,9 @@ fn order_moves_with_heuristics(
                 score += 4_000;
             }
             score += context.history[color_index][history_index(*chess_move)];
+        } else {
+            // Keep captures and promotions ahead of quiet killer/history moves.
+            score += 100_000;
         }
         -score
     });
