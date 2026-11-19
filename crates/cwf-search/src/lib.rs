@@ -542,6 +542,48 @@ mod tests {
     use cwf_core::{GameStatus, game_status};
 
     #[test]
+    fn repeated_search_node_scores_as_draw_and_skips_transposition_storage() {
+        let root = Position::startpos();
+        let root_hash = root.zobrist_hash();
+        let mut repeated_child = root.clone();
+        let knight_move = generate_legal_moves(&root)
+            .unwrap()
+            .into_iter()
+            .find(|chess_move| {
+                chess_move.from() == cwf_core::Square::from_algebraic("g1").unwrap()
+                    && chess_move.to() == cwf_core::Square::from_algebraic("f3").unwrap()
+            })
+            .unwrap();
+        repeated_child.make_move(knight_move).unwrap();
+        let repeated_hash = repeated_child.zobrist_hash();
+        let stop = AtomicBool::new(false);
+        let mut context = SearchContext {
+            stop: &stop,
+            started: Instant::now(),
+            deadline: None,
+            nodes: 0,
+            transpositions: HashMap::new(),
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; 4096]; 2],
+            repetition_history: vec![root_hash, repeated_hash, repeated_hash],
+            repetition_aware: true,
+        };
+
+        let result = negamax(
+            &mut repeated_child,
+            2,
+            1,
+            -INFINITY,
+            INFINITY,
+            &mut context,
+        )
+        .unwrap();
+
+        assert_eq!(result, (0, None));
+        assert!(context.transpositions.is_empty());
+    }
+
+    #[test]
     fn detects_threefold_repetition_from_game_history() {
         let position = Position::startpos();
         let hash = position.zobrist_hash();
