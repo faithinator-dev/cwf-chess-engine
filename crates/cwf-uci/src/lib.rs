@@ -13,7 +13,6 @@ use std::time::Duration;
 use cwf_core::{Position, generate_legal_moves};
 use cwf_search::{SearchLimits, SearchResult, search};
 
-
 enum Event {
     Command(String),
     SearchFinished {
@@ -331,7 +330,9 @@ mod tests {
 fn format_uci_move(chess_move: cwf_core::Move) -> String {
     let mut output = format!("{}{}", chess_move.from(), chess_move.to());
     let promotion = match chess_move.kind() {
-        cwf_core::MoveKind::Promotion(kind) | cwf_core::MoveKind::PromotionCapture(kind) => Some(kind),
+        cwf_core::MoveKind::Promotion(kind) | cwf_core::MoveKind::PromotionCapture(kind) => {
+            Some(kind)
+        }
         _ => None,
     };
     if let Some(kind) = promotion {
