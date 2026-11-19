@@ -3,7 +3,6 @@
 use cwf_core::{GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status};
 use cwf_search::choose_move;
 
-pub mod uci;
 
 /// A reproducible coordinate-notation game transcript.
 #[derive(Clone, Debug, Eq, PartialEq)]
