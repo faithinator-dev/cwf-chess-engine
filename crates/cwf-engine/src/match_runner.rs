@@ -236,8 +236,14 @@ pub fn run_baseline_match(
     let mut baseline_wins = 0_u8;
     let mut draws = 0_u8;
     const OPENINGS: [(&str, &[&str]); 4] = [
-        ("ruy-lopez", &["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"]),
-        ("queens-gambit", &["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"]),
+        (
+            "ruy-lopez",
+            &["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"],
+        ),
+        (
+            "queens-gambit",
+            &["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"],
+        ),
         ("english", &["c2c4", "e7e5", "b1c3", "g8f6", "g2g3", "d7d5"]),
         ("reti", &["g1f3", "d7d5", "g2g3", "c7c5", "f1g2", "b8c6"]),
     ];
