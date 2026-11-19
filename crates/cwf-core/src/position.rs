@@ -130,6 +130,14 @@ impl Position {
         self.fullmove_number = value;
     }
 
+    /// Returns a deterministic Zobrist-style hash of this position.
+    ///
+    /// Piece placement, side to move, castling rights, and en-passant file are
+    /// included. Halfmove and fullmove clocks are excluded.
+    pub fn zobrist_hash(&self) -> u64 {
+        crate::zobrist::hash_position(self)
+    }
+
     /// Finds the king belonging to a colour, if the board contains one.
     pub fn king_square(&self, color: Color) -> Option<Square> {
         (0_u8..64).find_map(|index| {
