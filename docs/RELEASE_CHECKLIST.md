@@ -3,11 +3,11 @@
 This checklist is intentionally evidence-based. Do not tag or describe a build as stable 1.0 until every required gate below has a recorded passing result.
 
 ## 1. Source and build quality
-- [x] GitHub Actions formatting check passes on verification commit `dd50598` (run #190).
-- [x] Clippy passes for the complete workspace with warnings denied (run #190).
-- [x] All workspace tests pass (run #190).
-- [x] Linux, Windows, and macOS release executables build successfully (run #190).
-- [x] Repository hygiene and required-document checks pass (run #190).
+- [x] GitHub Actions formatting check passes on verification commit `f04936d` (run #191).
+- [x] Clippy passes for the complete workspace with warnings denied (run #191).
+- [x] All workspace tests pass (run #191).
+- [x] Linux, Windows, and macOS release executables build successfully (run #191).
+- [x] Repository hygiene and required-document checks pass (run #191).
 - [x] Dependency/license audit recorded; no third-party runtime dependencies or unsafe Rust occurrences found in the audited source.
 
 ## 2. Chess correctness
@@ -22,16 +22,16 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 ## 3. Search quality and safety
 - [x] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
 - [x] Search cancellation returns the last completed iteration or a legal fallback.
-- [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #190.
+- [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #191.
 - [ ] Color-balanced engine matches are recorded; no Elo claim is made without a sufficiently large, controlled sample.
 - [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
-- [x] UCI handshake and readiness checks pass (run #190).
-- [x] Start-position and FEN sessions return valid bestmove responses (run #190).
+- [x] UCI handshake and readiness checks pass (run #191).
+- [x] Start-position and FEN sessions return valid bestmove responses (run #191).
 - [x] Move histories reject illegal moves without corrupting the accepted position.
 - [x] UCI move history is preserved for repetition-aware search; FEN-only sessions start history at the supplied FEN.
-- [x] stop, ucinewgame, EOF, and quit lifecycle checks pass (run #190).
+- [x] stop, ucinewgame, EOF, and quit lifecycle checks pass (run #191).
 - [ ] At least one supported desktop UCI GUI can load and play the release executable.
 
 ## 5. Release documentation
@@ -40,10 +40,10 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [x] Apache-2.0 LICENSE and NOTICE are present.
 - [x] Dependency license review is recorded in `docs/DEPENDENCY_AUDIT.md`.
 - [ ] Release notes identify the exact commit and platform artifacts.
-- [ ] No unsupported playing-strength, Elo, or performance claims appear.
+- [x] No unsupported playing-strength, Elo, or performance claims appear.
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #190 on commit `dd50598`. Two release gates remain: color-balanced playing-strength matches against a documented baseline, and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
+**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #191 on commit `f04936d`. Two release gates remain: color-balanced playing-strength matches against a documented baseline, and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.

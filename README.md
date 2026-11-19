@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** repetition-aware 0.9 engine passes full CI on commit `dd50598` (run #190); controlled match testing and desktop-GUI release validation remain before 1.0.
+**Status:** repetition-aware 0.9 engine passes full CI on current main commit `f04936d` (run #191); controlled match testing and desktop-GUI release validation remain before 1.0.
 **License:** Apache-2.0.
 
 ## Mission

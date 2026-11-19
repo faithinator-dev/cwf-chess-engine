@@ -78,7 +78,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Reward a king that has castled and discourage premature queen development.
 - [x] Add regression tests for minor-piece development and early queen movement.
 - [x] Add opening-position evaluation fixtures for development, queen timing, phase fade, and colour symmetry.
-- [x] Validate formatting, Clippy, and the complete workspace test suite in CI run #190.
+- [x] Validate formatting, Clippy, and the complete workspace test suite in CI run #191.
 - [ ] Compare actual search move choices and playing results before/after the evaluation change.
 
 **Scope note:** these are lightweight evaluation preferences, not a forced opening book or proof of stronger play. Measure results in games before tuning the weights.
@@ -90,7 +90,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Normalize mate scores when storing and probing table entries.
 - [x] Reuse cached best moves for move ordering.
 - [x] Add hash-state and transposition-reuse regression tests.
-- [x] Verify formatting, Clippy, and full tests in CI run #190.
+- [x] Verify formatting, Clippy, and full tests in CI run #191.
 - [ ] Benchmark node counts and playing results against the pre-table baseline.
 
 **Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, and benchmark-driven sizing remain future work. Repetition history is now tracked by the game-history layer and supplied to repetition-aware search. The core Zobrist hash recomputes from the board and excludes clocks; the search-table key additionally includes the halfmove clock because the automatic 75-move draw affects search scores.
@@ -102,7 +102,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Keep captures and promotions ahead of quiet-move heuristics.
 - [x] Prevent quiescence search from standing pat while in check at its hard ply limit.
 - [x] Add a killer-ordering regression test.
-- [x] Verify formatting, Clippy, full tests, UCI behaviour, and all release builds in CI run #190.
+- [x] Verify formatting, Clippy, full tests, UCI behaviour, and all release builds in CI run #191.
 - [ ] Compare fixed-position node counts and run color-balanced games against the 0.8 baseline.
 
 **Scope note:** PVS and ordering heuristics are implementation improvements, not proof of higher playing strength. Aspiration windows, SEE, incremental hashing, and optimized transposition-table storage remain outside this milestone.
@@ -113,7 +113,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Disable transposition-table score reuse when path-dependent repetition context is active.
 - [x] Detect claimable threefold repetition and automatic fivefold repetition in core game history.
 - [x] Stop self-play games on automatic fivefold repetition.
-- [x] Verify repetition and draw-rule regressions in CI run #190.
+- [x] Verify repetition and draw-rule regressions in CI run #191.
 - [x] Record a fixed-position release benchmark artifact; repetition-aware mode remains intentionally separate from the history-free benchmark.
 
 ## 1.0 — Stable engine

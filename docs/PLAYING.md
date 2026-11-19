@@ -14,7 +14,7 @@ The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, k
 4. Extract the ZIP. It contains cwf-engine.exe.
 5. Keep the extracted executable in a folder you can find.
 
-CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #190](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44441768596). They are unsigned development binaries, not installers.
+CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #191](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44442049106). They are unsigned development binaries, not installers.
 
 ## Connect it to a chess GUI
 
