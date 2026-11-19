@@ -92,84 +92,47 @@ fn opening_score(position: &Position, color: Color) -> i32 {
         Color::Black => ([57, 62], [58, 61], 59, [58, 62]),
     };
 
-    let mut score = 0;
-    for home in knight_home {
-        let square = Square::from_index(home).expect("constant square");
-        if position
-            .piece_at(square)
-            .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::Knight)
-        {
-            // An undeveloped knight is not a fault by itself; this is a
-            // relative incentive to develop both minor pieces.
-        } else if (0_u8..64).any(|index| {
-            let square = Square::from_index(index).expect("board index");
-            position.piece_at(square).is_some_and(|piece| {
-                piece.color() == color
-                    && piece.kind() == PieceKind::Knight
-                    && square.index() != home
-            })
-        }) {
-            score += 18;
+    let mut developed_knights = 0;
+    let mut developed_bishops = 0;
+    let mut queen_developed = false;
+    let mut king_castled = false;
+    let mut central_pawns = 0;
+
+    // One board scan keeps these extra evaluation terms inexpensive.
+    for index in 0_u8..64 {
+        let square = Square::from_index(index).expect("board index");
+        let Some(piece) = position.piece_at(square) else {
+            continue;
+        };
+        if piece.color() != color {
+            continue;
         }
-    }
-    for home in bishop_home {
-        let square = Square::from_index(home).expect("constant square");
-        if position
-            .piece_at(square)
-            .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::Bishop)
-        {
-            // Still on its original square.
-        } else if (0_u8..64).any(|index| {
-            let square = Square::from_index(index).expect("board index");
-            position.piece_at(square).is_some_and(|piece| {
-                piece.color() == color
-                    && piece.kind() == PieceKind::Bishop
-                    && square.index() != home
-            })
-        }) {
-            score += 14;
+
+        match piece.kind() {
+            PieceKind::Knight if !knight_home.contains(&index) => developed_knights += 1,
+            PieceKind::Bishop if !bishop_home.contains(&index) => developed_bishops += 1,
+            PieceKind::Queen if index != queen_home => queen_developed = true,
+            PieceKind::King if king_castled.contains(&index) => king_castled = true,
+            PieceKind::Pawn if [3, 4].contains(&square.file()) && [3, 4].contains(&square.rank()) => {
+                central_pawns += 1;
+            }
+            _ => {}
         }
     }
 
-    let queen_square = Square::from_index(queen_home).expect("constant square");
-    let queen_developed = (0_u8..64).any(|index| {
-        let square = Square::from_index(index).expect("board index");
-        position.piece_at(square).is_some_and(|piece| {
-            piece.color() == color && piece.kind() == PieceKind::Queen && square != queen_square
-        })
-    });
+    let mut score = developed_knights.min(2) * 18 + developed_bishops.min(2) * 14;
     if queen_developed && position.fullmove_number() <= 8 {
         score -= 22;
     }
 
-    let king_castled_square = king_castled.iter().any(|index| {
-        let square = Square::from_index(*index).expect("constant square");
-        position
-            .piece_at(square)
-            .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::King)
-    });
     let rights = position.castling_rights();
     let has_castling_rights =
         rights.can_castle_king_side(color) || rights.can_castle_queen_side(color);
-    if king_castled_square && !has_castling_rights {
+    if king_castled && !has_castling_rights {
         score += 30;
     }
 
-    // Reward a pawn occupying one of the two central files on the fourth
-    // or fifth rank; this is a simple positional cue, not a move prescription.
-    for file in [3_u8, 4_u8] {
-        for rank in [3_u8, 4_u8] {
-            let square = Square::from_index(rank * 8 + file).expect("central square");
-            if position
-                .piece_at(square)
-                .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::Pawn)
-            {
-                score += 10;
-            }
-        }
-    }
-
-    score
+    score + central_pawns * 10
 }
 
 /// Converts the White-relative score to the perspective of the side to move.
@@ -206,7 +169,7 @@ mod tests {
         let queen_home =
             Position::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 3").unwrap();
         let queen_out =
-            Position::from_fen("rnb1kbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3")
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3")
                 .unwrap();
         assert!(opening_score(&queen_out, Color::White) < opening_score(&queen_home, Color::White));
     }
