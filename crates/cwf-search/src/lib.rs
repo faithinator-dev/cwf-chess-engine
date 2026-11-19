@@ -405,8 +405,15 @@ mod tests {
         assert!(first_nodes > 1);
 
         let mut second_position = position;
-        let second = negamax(&mut second_position, 3, 0, -INFINITY, INFINITY, &mut context)
-            .expect("cached search should complete");
+        let second = negamax(
+            &mut second_position,
+            3,
+            0,
+            -INFINITY,
+            INFINITY,
+            &mut context,
+        )
+        .expect("cached search should complete");
         assert_eq!(second, first);
         assert_eq!(context.nodes, first_nodes + 1);
     }
