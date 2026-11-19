@@ -4,7 +4,7 @@
 
 The executable now starts in UCI mode by default. It reads commands from standard input and writes protocol responses to standard output. It supports the UCI handshake, readiness checks, start-position and FEN positions, coordinate move histories, depth-limited search, move-time search, basic clock allocation, stopping a search, and clean shutdown.
 
-The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, a bounded transposition table, killer/history quiet-move ordering, bounded quiescence, and a handcrafted classical evaluation. It is a development engine, not a strength-rated opponent.
+The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, killer/history quiet-move ordering, bounded quiescence, a handcrafted classical evaluation, and repetition-aware draw scoring. Transposition-table score reuse is disabled in repetition-aware UCI searches because repeated-position draws depend on game history. It is a development engine, not a strength-rated opponent.
 
 ## Download the Windows executable without installing Rust
 
@@ -77,6 +77,6 @@ cargo run --release -p cwf-engine -- --self-play 120
 
 - There is no opening book, NNUE, or parallel search.
 - The engine does not yet support node-limited searches, searchmoves, pondering, or configurable UCI options.
-- Repetition history is not tracked yet.
+- UCI move histories supplied after `position startpos` are tracked for repetition-aware search. A FEN-only session cannot recover positions played before that FEN. Explicit draw-claim commands are not part of the supported UCI subset.
 - The board representation and move generator prioritize correctness and clarity over speed.
-- The last fully confirmed CI run was #109 for the 0.6 baseline. The 0.7–0.9 additions still require a fresh successful CI run before they can be called verified.
+- The 0.7–0.9 and repetition-history additions require a fresh successful full CI run before they can be called verified.
