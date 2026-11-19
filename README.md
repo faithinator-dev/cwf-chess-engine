@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.2 — legal move generation and perft implementation committed; formatting, Clippy, and all 33 core tests passed in GitHub Actions.
+**Status:** 0.3 implementation — deterministic legal move selection, terminal-position detection, self-play runner, and cross-platform CI binaries are being added. The new milestone is not complete until GitHub Actions passes.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-Crates are added as milestones begin. `cwf-core` currently contains board state, FEN, attacks, reversible special-move transitions, legal move generation, and perft tooling.
+Crates are added as milestones begin. `cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-search` currently provides a deterministic legality-first baseline selector. `cwf-engine` runs reproducible engine-vs-itself games.
 
 ## Roadmap
 
@@ -42,7 +42,7 @@ Crates are added as milestones begin. `cwf-core` currently contains board state,
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-See [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
+See [how to run and watch the engine](docs/PLAYING.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
 
 ## Development setup
 
