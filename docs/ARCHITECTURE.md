@@ -20,7 +20,7 @@ The actual Rust dependency graph must be acyclic. The core must not depend on hi
 Square, piece, move, and position representations; FEN; attack detection; legal move generation; make/unmake; rule-state hashing; perft. No search strategy, evaluation heuristics, or UCI I/O.
 
 ### cwf-search
-The current baseline provides iterative-deepening negamax, alpha-beta pruning, capture quiescence, move ordering, depth/time limits, and cancellation. It consumes core position operations and classical evaluation. Transposition tables, PVS, richer ordering, and instrumentation improvements remain future work.
+The current implementation provides iterative-deepening negamax, alpha-beta/PVS, a bounded transposition table, capture quiescence, killer/history quiet-move ordering, depth/time limits, and cancellation. It consumes core position operations and classical evaluation. Repetition-history integration, aspiration windows, SEE, incremental hashing, optimized table storage, and instrumentation improvements remain future work.
 
 ### cwf-eval
 Static evaluation, material and piece-square terms, later mobility/king-safety/pawn-structure terms, tuning tools, and a future experimental NNUE interface.
@@ -41,8 +41,9 @@ Preserve piece placement, side to move, castling rights, en-passant state, halfm
 4. Iterative deepening and move ordering.
 5. Quiescence.
 6. Transposition table.
-7. PVS and further pruning after validation.
-8. Parallel search after a stable single-threaded baseline.
+7. PVS and killer/history move ordering.
+8. Repetition-aware search and further pruning after validation.
+9. Parallel search after a stable single-threaded baseline.
 
 ## Evaluation progression
 Start with transparent handcrafted evaluation. Keep a reproducible match baseline before tuning. NNUE is a later experiment.
