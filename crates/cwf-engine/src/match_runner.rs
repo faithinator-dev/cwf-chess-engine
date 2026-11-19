@@ -15,6 +15,15 @@ struct UciOpponent {
     output: BufReader<ChildStdout>,
 }
 
+impl Drop for UciOpponent {
+    fn drop(&mut self) {
+        let _ = writeln!(self.input, "quit");
+        let _ = self.input.flush();
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 impl UciOpponent {
     fn start(path: &str) -> Result<Self, String> {
         let mut child = Command::new(path)
