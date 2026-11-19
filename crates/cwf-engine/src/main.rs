@@ -8,8 +8,14 @@ use cwf_uci::run_uci;
 
 fn run_bench(depth: u8) -> ExitCode {
     const POSITIONS: [(&str, &str); 4] = [
-        ("startpos", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
-        ("opening", "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5"),
+        (
+            "startpos",
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        ),
+        (
+            "opening",
+            "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5",
+        ),
         ("endgame", "8/5pk1/6p1/8/8/5P2/5KPP/8 w - - 0 40"),
         ("mate-in-one", "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"),
     ];
