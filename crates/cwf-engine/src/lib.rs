@@ -6,7 +6,7 @@ use cwf_core::{
 };
 use std::sync::atomic::AtomicBool;
 
-use cwf_search::{SearchLimits, search};
+use cwf_search::{SearchLimits, search_with_history};
 
 /// A reproducible coordinate-notation game transcript.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -54,13 +54,15 @@ pub fn play_self_game(mut position: Position, max_plies: usize) -> Result<GameRe
             }
         }
 
-        let search_result = search(
+        let previous_positions = &history.position_hashes()[..history.position_hashes().len() - 1];
+        let search_result = search_with_history(
             &position,
             SearchLimits {
                 max_depth: 2,
                 move_time: None,
             },
             &AtomicBool::new(false),
+            previous_positions,
         )?;
         let chess_move = search_result.best_move.ok_or(GameError::MoveGeneration(
             MoveGenerationError::MissingKing(position.side_to_move()),
