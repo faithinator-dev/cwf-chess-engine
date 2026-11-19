@@ -96,7 +96,9 @@ mod tests {
         let mate = Position::from_fen("7k/6Q1/5K2/8/8/8/8/8 b - - 0 1").unwrap();
         assert_eq!(
             game_status(&mate),
-            Ok(GameStatus::Checkmate { winner: Color::White })
+            Ok(GameStatus::Checkmate {
+                winner: Color::White
+            })
         );
 
         let stalemate = Position::from_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").unwrap();
@@ -129,9 +131,15 @@ mod tests {
     fn fifty_move_claim_is_distinct_from_automatic_seventy_five_move_draw() {
         let claimable = Position::from_fen("7k/8/8/8/8/8/8/7K w - - 100 1").unwrap();
         assert!(can_claim_fifty_move_draw(&claimable));
-        assert_eq!(game_status(&claimable), Ok(GameStatus::DrawByInsufficientMaterial));
+        assert_eq!(
+            game_status(&claimable),
+            Ok(GameStatus::DrawByInsufficientMaterial)
+        );
 
         let at_150 = Position::from_fen("7k/8/8/8/8/8/8/R6K w - - 150 1").unwrap();
-        assert_eq!(game_status(&at_150), Ok(GameStatus::DrawBySeventyFiveMoveRule));
+        assert_eq!(
+            game_status(&at_150),
+            Ok(GameStatus::DrawBySeventyFiveMoveRule)
+        );
     }
 }

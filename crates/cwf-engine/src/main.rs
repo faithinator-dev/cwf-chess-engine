@@ -37,10 +37,13 @@ fn main() -> ExitCode {
                         println!();
                     }
                     println!("Plies played: {}", record.moves.len());
-                    println!("Result: {}", record.status.map_or_else(
-                        || format!("ply limit reached ({max_plies})"),
-                        |status| format!("{status:?}")
-                    ));
+                    println!(
+                        "Result: {}",
+                        record.status.map_or_else(
+                            || format!("ply limit reached ({max_plies})"),
+                            |status| format!("{status:?}")
+                        )
+                    );
                     println!("Final FEN: {}", record.final_fen);
                     ExitCode::SUCCESS
                 }

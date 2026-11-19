@@ -1,8 +1,6 @@
 //! Game orchestration for the first playable CWF Engine milestone.
 
-use cwf_core::{
-    GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status,
-};
+use cwf_core::{GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status};
 use cwf_search::choose_move;
 
 /// A reproducible coordinate-notation game transcript.
@@ -35,10 +33,7 @@ impl From<MoveError> for GameError {
 
 /// Plays both sides using the baseline selector, stopping at a terminal
 /// position or at max_plies. A zero limit returns the unchanged position.
-pub fn play_self_game(
-    mut position: Position,
-    max_plies: usize,
-) -> Result<GameRecord, GameError> {
+pub fn play_self_game(mut position: Position, max_plies: usize) -> Result<GameRecord, GameError> {
     let mut transcript = Vec::with_capacity(max_plies.min(256));
 
     for _ in 0..max_plies {
@@ -102,7 +97,9 @@ mod tests {
         let record = play_self_game(start, 4).unwrap();
         assert_eq!(
             record.status,
-            Some(GameStatus::Checkmate { winner: Color::White })
+            Some(GameStatus::Checkmate {
+                winner: Color::White
+            })
         );
         assert_eq!(record.moves.len(), 1);
         assert_eq!(record.moves[0], "g6g7");

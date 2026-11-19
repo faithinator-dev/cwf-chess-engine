@@ -5,8 +5,8 @@
 //! are introduced in later milestones.
 
 use cwf_core::{
-    Color, GameStatus, Move, MoveGenerationError, MoveKind, PieceKind, Position,
-    game_status, generate_legal_moves,
+    Color, GameStatus, Move, MoveGenerationError, MoveKind, PieceKind, Position, game_status,
+    generate_legal_moves,
 };
 
 /// Selects one legal move, preferring immediate mate, promotions, and captures.
@@ -88,7 +88,9 @@ mod tests {
         after.make_move(selected).unwrap();
         assert_eq!(
             game_status(&after),
-            Ok(GameStatus::Checkmate { winner: Color::White })
+            Ok(GameStatus::Checkmate {
+                winner: Color::White
+            })
         );
     }
 

@@ -16,7 +16,9 @@ pub use attacks::is_square_attacked;
 pub use bitboard::Bitboard;
 pub use chess_move::{Move, MoveKind};
 pub use fen::FenError;
-pub use game_status::{GameStatus, can_claim_fifty_move_draw, game_status, has_insufficient_material};
+pub use game_status::{
+    GameStatus, can_claim_fifty_move_draw, game_status, has_insufficient_material,
+};
 pub use movegen::{MoveGenerationError, generate_legal_moves, perft, perft_divide};
 pub use piece::{Color, Piece, PieceKind};
 pub use position::{CastlingRights, MoveError, MoveUndo, Position};
