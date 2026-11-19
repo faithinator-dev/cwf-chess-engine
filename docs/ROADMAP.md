@@ -92,7 +92,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [ ] Verify formatting, Clippy, full tests, and UCI behaviour in CI.
 - [ ] Benchmark node counts and playing results against the pre-table baseline.
 
-**Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, repetition-aware draw handling, and benchmark-driven sizing remain future work. The core Zobrist hash recomputes from the board and excludes clocks; the search-table key additionally includes the halfmove clock because the automatic 75-move draw affects search scores.
+**Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, and benchmark-driven sizing remain future work. Repetition history is now tracked by the game-history layer and supplied to repetition-aware search. The core Zobrist hash recomputes from the board and excludes clocks; the search-table key additionally includes the halfmove clock because the automatic 75-move draw affects search scores.
 
 ## 0.9 — Search efficiency and tactical ordering
 - [x] Add principal variation search with null-window probes and full-window re-searches.
@@ -104,7 +104,16 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [ ] Verify formatting, Clippy, full tests, UCI behaviour, and all release builds in CI.
 - [ ] Compare fixed-position node counts and run color-balanced games against the 0.8 baseline.
 
-**Scope note:** PVS and ordering heuristics are implementation improvements, not proof of higher playing strength. Repetition history, aspiration windows, SEE, incremental hashing, and optimized transposition-table storage remain outside this milestone.
+**Scope note:** PVS and ordering heuristics are implementation improvements, not proof of higher playing strength. Aspiration windows, SEE, incremental hashing, and optimized transposition-table storage remain outside this milestone.
+
+## 0.95 — Repetition and draw-history correctness
+- [x] Track position hashes through supplied UCI move histories.
+- [x] Score threefold repetitions as draws inside repetition-aware search.
+- [x] Disable transposition-table score reuse when path-dependent repetition context is active.
+- [x] Detect claimable threefold repetition and automatic fivefold repetition in core game history.
+- [x] Stop self-play games on automatic fivefold repetition.
+- [ ] Verify repetition and draw-rule regressions in a successful full CI run.
+- [ ] Measure the search cost of repetition-aware mode.
 
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
