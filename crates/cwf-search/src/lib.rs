@@ -120,6 +120,11 @@ fn search_internal(position: &Position, limits: SearchLimits, stop: &AtomicBool,
     Ok(result)
 }
 
+fn is_threefold_repetition(position: &Position, history: &[u64]) -> bool {
+    let hash = position.zobrist_hash();
+    history.iter().filter(|candidate| **candidate == hash).count() >= 3
+}
+
 fn transposition_key(position: &Position) -> u64 {
     // The 75-move rule depends on this clock, so include it in the search key
     // even though the core position hash intentionally excludes move clocks.
@@ -140,7 +145,7 @@ fn negamax(
     }
     context.nodes = context.nodes.saturating_add(1);
 
-    if context.repetition_aware && ply > 0 && context.repetition_history.iter().filter(|hash| **hash == position.zobrist_hash()).count() >= 3 {
+    if context.repetition_aware && ply > 0 && is_threefold_repetition(position, &context.repetition_history) {
         return Some((0, None));
     }
 
@@ -469,6 +474,14 @@ mod tests {
     use cwf_core::{GameStatus, game_status};
 
     #[test]
+    fn detects_threefold_repetition_from_game_history() {
+        let position = Position::startpos();
+        let hash = position.zobrist_hash();
+        assert!(!is_threefold_repetition(&position, &[hash, hash]));
+        assert!(is_threefold_repetition(&position, &[hash, hash, hash]));
+    }
+
+    #[test]
     fn finds_mate_in_one() {
         let position = Position::from_fen("7k/8/5KQ1/8/8/8/8/8 w - - 0 1").unwrap();
         let result = search(
@@ -550,6 +563,8 @@ mod tests {
             transpositions: HashMap::new(),
             killers: [[None; 2]; MAX_SEARCH_PLY],
             history: [[0; 4096]; 2],
+            repetition_history: vec![],
+            repetition_aware: false,
         };
         let killer = Move::new(
             cwf_core::Square::from_algebraic("e2").unwrap(),
@@ -573,6 +588,8 @@ mod tests {
             transpositions: HashMap::new(),
             killers: [[None; 2]; MAX_SEARCH_PLY],
             history: [[0; 4096]; 2],
+            repetition_history: vec![],
+            repetition_aware: false,
         };
         let quiet = Move::new(
             cwf_core::Square::from_algebraic("g1").unwrap(),
@@ -606,6 +623,8 @@ mod tests {
             transpositions: HashMap::new(),
             killers: [[None; 2]; MAX_SEARCH_PLY],
             history: [[0; 4096]; 2],
+            repetition_history: vec![],
+            repetition_aware: false,
         };
         let mut first_position = position.clone();
         let first = negamax(&mut first_position, 3, 0, -INFINITY, INFINITY, &mut context)
