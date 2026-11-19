@@ -4,7 +4,7 @@
 //! inferred from a single Position. The fifty-move rule is exposed as a claim
 //! check; the seventy-five-move rule is automatic.
 
-use crate::{Color, MoveGenerationError, PieceKind, Position, Square, generate_legal_moves};
+use crate::{Color, GameHistory, MoveGenerationError, PieceKind, Position, Square, generate_legal_moves};
 
 /// The current rules-level status of a position.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -13,6 +13,7 @@ pub enum GameStatus {
     Checkmate { winner: Color },
     Stalemate,
     DrawBySeventyFiveMoveRule,
+    DrawByFivefoldRepetition,
     DrawByInsufficientMaterial,
 }
 
@@ -44,6 +45,23 @@ pub fn game_status(position: &Position) -> Result<GameStatus, MoveGenerationErro
     }
 
     Ok(GameStatus::Ongoing)
+}
+
+/// Returns the rules status including automatic fivefold repetition.
+pub fn game_status_with_history(
+    position: &Position,
+    history: &GameHistory,
+) -> Result<GameStatus, MoveGenerationError> {
+    let status = game_status(position)?;
+    if status == GameStatus::Ongoing && history.is_fivefold_repetition(position) {
+        return Ok(GameStatus::DrawByFivefoldRepetition);
+    }
+    Ok(status)
+}
+
+/// Three occurrences make a threefold-repetition draw claim available.
+pub fn can_claim_threefold_repetition(position: &Position, history: &GameHistory) -> bool {
+    history.can_claim_threefold_repetition(position)
 }
 
 /// The fifty-move rule is claimable after 100 half-moves, not automatic.
@@ -103,6 +121,19 @@ mod tests {
 
         let stalemate = Position::from_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").unwrap();
         assert_eq!(game_status(&stalemate), Ok(GameStatus::Stalemate));
+    }
+
+    #[test]
+    fn fivefold_repetition_is_an_automatic_draw() {
+        let position = Position::startpos();
+        let mut history = GameHistory::new(&position);
+        for _ in 0..4 {
+            history.record(&position);
+        }
+        assert_eq!(
+            game_status_with_history(&position, &history),
+            Ok(GameStatus::DrawByFivefoldRepetition)
+        );
     }
 
     #[test]
