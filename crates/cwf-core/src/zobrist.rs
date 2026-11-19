@@ -18,7 +18,10 @@ pub(crate) fn hash_position(position: &Position) -> u64 {
     for index in 0..Square::COUNT {
         let square = Square::from_index(index as u8).expect("board index is valid");
         if let Some(piece) = position.piece_at(square) {
-            let color = match piece.color() { Color::White => 0, Color::Black => 1 };
+            let color = match piece.color() {
+                Color::White => 0,
+                Color::Black => 1,
+            };
             let kind = match piece.kind() {
                 PieceKind::Pawn => 0,
                 PieceKind::Knight => 1,
@@ -62,7 +65,9 @@ mod tests {
     use super::*;
     use crate::{Move, MoveKind};
 
-    fn sq(value: &str) -> Square { Square::from_algebraic(value).unwrap() }
+    fn sq(value: &str) -> Square {
+        Square::from_algebraic(value).unwrap()
+    }
 
     #[test]
     fn same_position_has_same_hash_and_clocks_are_ignored() {
@@ -78,7 +83,9 @@ mod tests {
     fn move_changes_hash_and_unmake_restores_it() {
         let mut position = Position::startpos();
         let original = hash_position(&position);
-        let undo = position.make_move(Move::new(sq("e2"), sq("e4"), MoveKind::DoublePawnPush)).unwrap();
+        let undo = position
+            .make_move(Move::new(sq("e2"), sq("e4"), MoveKind::DoublePawnPush))
+            .unwrap();
         assert_ne!(hash_position(&position), original);
         position.unmake_move(undo);
         assert_eq!(hash_position(&position), original);

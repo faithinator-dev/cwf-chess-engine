@@ -61,7 +61,11 @@ struct TranspositionEntry {
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-enum Bound { Exact, Lower, Upper }
+enum Bound {
+    Exact,
+    Lower,
+    Upper,
+}
 
 impl SearchContext<'_> {
     fn should_stop(&self) -> bool {
@@ -209,25 +213,36 @@ fn negamax(
     if context.transpositions.len() >= MAX_TT_ENTRIES {
         context.transpositions.clear();
     }
-    context.transpositions.insert(key, TranspositionEntry {
-        depth,
-        score: score_to_table(best_score, ply),
-        bound,
-        best_move,
-    });
+    context.transpositions.insert(
+        key,
+        TranspositionEntry {
+            depth,
+            score: score_to_table(best_score, ply),
+            bound,
+            best_move,
+        },
+    );
     Some((best_score, best_move))
 }
 
 fn score_to_table(score: i32, ply: u8) -> i32 {
-    if score >= MATE_SCORE - 100 { score + i32::from(ply) }
-    else if score <= -MATE_SCORE + 100 { score - i32::from(ply) }
-    else { score }
+    if score >= MATE_SCORE - 100 {
+        score + i32::from(ply)
+    } else if score <= -MATE_SCORE + 100 {
+        score - i32::from(ply)
+    } else {
+        score
+    }
 }
 
 fn score_from_table(score: i32, ply: u8) -> i32 {
-    if score >= MATE_SCORE - 100 { score - i32::from(ply) }
-    else if score <= -MATE_SCORE + 100 { score + i32::from(ply) }
-    else { score }
+    if score >= MATE_SCORE - 100 {
+        score - i32::from(ply)
+    } else if score <= -MATE_SCORE + 100 {
+        score + i32::from(ply)
+    } else {
+        score
+    }
 }
 
 fn quiescence(
