@@ -48,8 +48,8 @@ fn run_bench(depth: u8) -> ExitCode {
         let nps = if elapsed_nanos == 0 {
             0
         } else {
-            ((u128::from(result.nodes) * 1_000_000_000) / elapsed_nanos)
-                .min(u128::from(u64::MAX)) as u64
+            ((u128::from(result.nodes) * 1_000_000_000) / elapsed_nanos).min(u128::from(u64::MAX))
+                as u64
         };
         let best_move = result
             .best_move
