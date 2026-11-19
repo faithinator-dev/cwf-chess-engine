@@ -1,6 +1,9 @@
 //! Game orchestration for the first playable CWF Engine milestone.
 
-use cwf_core::{GameHistory, GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status_with_history};
+use cwf_core::{
+    GameHistory, GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position,
+    game_status_with_history,
+};
 use std::sync::atomic::AtomicBool;
 
 use cwf_search::{SearchLimits, search};
