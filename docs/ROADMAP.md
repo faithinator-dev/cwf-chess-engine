@@ -94,6 +94,18 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 
 **Scope note:** the initial table is a bounded HashMap cleared at capacity; replacement policies, incremental hashing, repetition-aware draw handling, and benchmark-driven sizing remain future work. The core Zobrist hash recomputes from the board and excludes clocks; the search-table key additionally includes the halfmove clock because the automatic 75-move draw affects search scores.
 
+## 0.9 — Search efficiency and tactical ordering
+- [x] Add principal variation search with null-window probes and full-window re-searches.
+- [x] Add two killer-move slots per search ply.
+- [x] Add side-aware history scores for quiet-move cutoffs.
+- [x] Keep captures and promotions ahead of quiet-move heuristics.
+- [x] Prevent quiescence search from standing pat while in check at its hard ply limit.
+- [x] Add a killer-ordering regression test.
+- [ ] Verify formatting, Clippy, full tests, UCI behaviour, and all release builds in CI.
+- [ ] Compare fixed-position node counts and run color-balanced games against the 0.8 baseline.
+
+**Scope note:** PVS and ordering heuristics are implementation improvements, not proof of higher playing strength. Repetition history, aspiration windows, SEE, incremental hashing, and optimized transposition-table storage remain outside this milestone.
+
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
 **Exit gate:** all criteria pass; no unsupported rating claim.
