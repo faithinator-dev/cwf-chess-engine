@@ -18,7 +18,7 @@ Where useful, test FEN round-trips, make/unmake invariants, hash consistency, an
 Test that the baseline selector always returns a generated legal move, finds a mate-in-one in a fixed position, and returns no move in terminal positions. Test complete short games, replay every coordinate move against the legal move list, and verify the final FEN. Keep deterministic transcripts as regressions. Draw detection tests distinguish claimable fifty-move draws from automatic seventy-five-move draws; repetition is not inferred without game history.
 
 ## Search tests
-Search returns a legal move when one exists; terminal positions are reported correctly; depth/node/time limits are respected; tactical positions behave sensibly; root state is unchanged; deterministic mode repeats consistently.
+Search returns a legal move when one exists; terminal positions are reported correctly; depth/time limits are respected; tactical positions behave sensibly; root state is unchanged; deterministic mode repeats consistently. Add regression coverage for transposition-table bound reuse, mate-score normalization, PVS re-searches, killer/history ordering, and quiescence while in check.
 
 ## UCI tests
 Test `uci`, `isready`, `ucinewgame`, startpos and FEN setup, move lists, `go`, `stop`, `quit`, legal bestmove output, repeated sessions, and interruption.
