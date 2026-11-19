@@ -21,6 +21,7 @@ enum Event {
         id: u64,
         result: Result<SearchResult, String>,
     },
+    InputClosed,
 }
 
 struct ActiveSearch {
@@ -141,6 +142,13 @@ fn stop_and_wait(
     while let Some(id) = active.as_ref().map(|search| search.id) {
         match receiver.recv() {
             Ok(Event::Command(command)) => pending.push_back(command),
+            Ok(Event::InputClosed) => {
+                if let Some(search) = active.take() {
+                    search.stop.store(true, Ordering::Relaxed);
+                    let _ = search.handle.join();
+                }
+                break;
+            }
             Ok(Event::SearchFinished {
                 id: finished_id,
                 result,
