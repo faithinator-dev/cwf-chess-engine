@@ -147,16 +147,14 @@ fn negamax(
         if child.make_move(chess_move).is_err() {
             continue;
         }
-        let Some((child_score, _)) = negamax(
+        let (child_score, _) = negamax(
             &mut child,
             depth - 1,
             ply.saturating_add(1),
             -beta,
             -alpha,
             context,
-        ) else {
-            return None;
-        };
+        )?;
         let score = -child_score;
         if score > best_score {
             best_score = score;
