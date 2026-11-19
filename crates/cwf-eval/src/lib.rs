@@ -193,30 +193,22 @@ mod tests {
 
     #[test]
     fn opening_score_rewards_minor_piece_development() {
-        let starting = Position::from_fen(
-            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 4",
-        )
-        .unwrap();
-        let developed = Position::from_fen(
-            "rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 4",
-        )
-        .unwrap();
+        let starting =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 4").unwrap();
+        let developed =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 4")
+                .unwrap();
         assert!(opening_score(&developed, Color::White) > opening_score(&starting, Color::White));
     }
 
     #[test]
     fn opening_score_discourages_early_queen_development() {
         let queen_home =
-            Position::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 3")
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 3").unwrap();
+        let queen_out =
+            Position::from_fen("rnb1kbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3")
                 .unwrap();
-        let queen_out = Position::from_fen(
-            "rnb1kbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3",
-        )
-        .unwrap();
-        assert!(
-            opening_score(&queen_out, Color::White)
-                < opening_score(&queen_home, Color::White)
-        );
+        assert!(opening_score(&queen_out, Color::White) < opening_score(&queen_home, Color::White));
     }
 
     #[test]
