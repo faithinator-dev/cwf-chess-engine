@@ -85,26 +85,35 @@ fn main() -> ExitCode {
         }
         "--match" => {
             let Some(baseline_path) = args.next() else {
-                eprintln!("Usage: cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]");
+                eprintln!(
+                "Usage: cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]"
+            );
                 return ExitCode::from(2);
             };
-            let parse = |value: Option<String>, default: usize, name: &str| -> Result<usize, ExitCode> {
-                match value {
-                    Some(value) => value.parse::<usize>().map_err(|_| {
-                        eprintln!("Invalid {name}: {value}");
-                        ExitCode::from(2)
-                    }),
-                    None => Ok(default),
-                }
-            };
+            let parse =
+                |value: Option<String>, default: usize, name: &str| -> Result<usize, ExitCode> {
+                    match value {
+                        Some(value) => value.parse::<usize>().map_err(|_| {
+                            eprintln!("Invalid {name}: {value}");
+                            ExitCode::from(2)
+                        }),
+                        None => Ok(default),
+                    }
+                };
             let games = match parse(args.next(), 4, "game count") {
                 Ok(value) if value <= u8::MAX as usize => value as u8,
-                Ok(_) => { eprintln!("Game count is too large."); return ExitCode::from(2); }
+                Ok(_) => {
+                    eprintln!("Game count is too large.");
+                    return ExitCode::from(2);
+                }
                 Err(code) => return code,
             };
             let depth = match parse(args.next(), 3, "depth") {
                 Ok(value) if value <= u8::MAX as usize => value as u8,
-                Ok(_) => { eprintln!("Depth is too large."); return ExitCode::from(2); }
+                Ok(_) => {
+                    eprintln!("Depth is too large.");
+                    return ExitCode::from(2);
+                }
                 Err(code) => return code,
             };
             let max_plies = match parse(args.next(), 80, "ply cap") {
@@ -113,7 +122,10 @@ fn main() -> ExitCode {
             };
             match run_baseline_match(&baseline_path, games, depth, max_plies) {
                 Ok(()) => ExitCode::SUCCESS,
-                Err(error) => { eprintln!("Match failed: {error}"); ExitCode::FAILURE }
+                Err(error) => {
+                    eprintln!("Match failed: {error}");
+                    ExitCode::FAILURE
+                }
             }
         }
         "--self-play" => {
