@@ -77,8 +77,8 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Reward central pawns on the d/e files on ranks four/five.
 - [x] Reward a king that has castled and discourage premature queen development.
 - [x] Add regression tests for minor-piece development and early queen movement.
-- [ ] Validate the changes with CI and color-balanced opening test games.
-- [ ] Add opening-position test fixtures and compare move choices before/after the evaluation change.
+- [x] Add opening-position evaluation fixtures for development, queen timing, phase fade, and colour symmetry.
+- [ ] Validate the changes with CI and compare actual search move choices before/after the evaluation change.
 
 **Scope note:** these are lightweight evaluation preferences, not a forced opening book or proof of stronger play. Measure results in games before tuning the weights.
 
