@@ -23,11 +23,11 @@ The engine sends info lines with depth, centipawn score, nodes, nodes-per-second
 
 ## Not implemented yet
 
-Node limits, mate limits, searchmoves restrictions, ponder search, MultiPV, configurable UCI options, and repetition-aware draw claims are not supported. They must not be advertised as supported to a GUI.
+Node limits, mate limits, searchmoves restrictions, ponder search, MultiPV, configurable UCI options, and explicit UCI draw-claim commands are not supported. The engine preserves hashes for every position in a supplied `position ... moves ...` sequence and scores a third occurrence as a draw inside search. A FEN-only session can only know history from that FEN onward. The UCI protocol does not provide a command for the engine to claim a draw on the GUI's behalf; the GUI remains responsible for game adjudication.
 
 ## Position and move handling
 
-FEN positions are parsed by cwf-core. Every move in a position command is matched against the generated legal move list before it is applied. Coordinate notation includes the promotion suffix q, r, b, or n. Invalid FEN or illegal move sequences are reported as info string errors and do not replace the last accepted position.
+FEN positions are parsed by cwf-core. Every move in a position command is matched against the generated legal move list before it is applied. The engine records the Zobrist hash after the initial position and after each accepted move so search can detect threefold repetition. Coordinate notation includes the promotion suffix q, r, b, or n. Invalid FEN or illegal move sequences are reported as info string errors and do not replace the last accepted position.
 
 ## Search lifecycle
 
