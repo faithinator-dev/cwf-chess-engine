@@ -200,7 +200,7 @@ mod tests {
             Position::from_fen("rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5")
                 .unwrap();
         let black =
-            Position::from_fen("rnbqkbnr/pppp1ppp/2n2n2/2b1p3/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 5")
+            Position::from_fen("r1bqk2r/pppp1ppp/2n2n2/2b1p3/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 5")
                 .unwrap();
         assert_eq!(evaluate(&white), -evaluate(&black));
     }
