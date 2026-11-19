@@ -201,22 +201,19 @@ fn negamax(
 
         let next_ply = ply.saturating_add(1);
         let mut score = if move_index == 0 {
-            let (child_score, _) = negamax(
-                &mut child, depth - 1, next_ply, -beta, -alpha, context,
-            )?;
+            let (child_score, _) =
+                negamax(&mut child, depth - 1, next_ply, -beta, -alpha, context)?;
             -child_score
         } else {
             // PVS first tests later moves with a null window. Only a move that
             // improves alpha without reaching beta receives a full re-search.
-            let (child_score, _) = negamax(
-                &mut child, depth - 1, next_ply, -alpha - 1, -alpha, context,
-            )?;
+            let (child_score, _) =
+                negamax(&mut child, depth - 1, next_ply, -alpha - 1, -alpha, context)?;
             -child_score
         };
         if move_index > 0 && score > alpha && score < beta {
-            let (child_score, _) = negamax(
-                &mut child, depth - 1, next_ply, -beta, -alpha, context,
-            )?;
+            let (child_score, _) =
+                negamax(&mut child, depth - 1, next_ply, -beta, -alpha, context)?;
             score = -child_score;
         }
 
@@ -257,8 +254,10 @@ fn negamax(
 }
 
 fn is_quiet_move(position: &Position, chess_move: Move) -> bool {
-    matches!(chess_move.kind(), MoveKind::Quiet | MoveKind::DoublePawnPush)
-        && position.piece_at(chess_move.to()).is_none()
+    matches!(
+        chess_move.kind(),
+        MoveKind::Quiet | MoveKind::DoublePawnPush
+    ) && position.piece_at(chess_move.to()).is_none()
 }
 
 fn history_index(chess_move: Move) -> usize {
@@ -278,11 +277,14 @@ fn record_quiet_cutoff(
         context.killers[ply_index][1] = previous;
         context.killers[ply_index][0] = Some(chess_move);
     }
-    let color_index = if color == cwf_core::Color::White { 0 } else { 1 };
+    let color_index = if color == cwf_core::Color::White {
+        0
+    } else {
+        1
+    };
     let index = history_index(chess_move);
     let bonus = i32::from(depth).pow(2).min(256);
-    context.history[color_index][index] =
-        (context.history[color_index][index] + bonus).min(16_384);
+    context.history[color_index][index] = (context.history[color_index][index] + bonus).min(16_384);
 }
 
 fn order_moves_with_heuristics(
@@ -292,7 +294,11 @@ fn order_moves_with_heuristics(
     ply: u8,
 ) {
     let ply_index = usize::from(ply).min(MAX_SEARCH_PLY - 1);
-    let color_index = if position.side_to_move() == cwf_core::Color::White { 0 } else { 1 };
+    let color_index = if position.side_to_move() == cwf_core::Color::White {
+        0
+    } else {
+        1
+    };
     let killers = context.killers[ply_index];
     moves.sort_by_key(|chess_move| {
         let mut score = move_order_score(position, *chess_move);
