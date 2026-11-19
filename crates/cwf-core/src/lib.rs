@@ -6,6 +6,7 @@ mod attacks;
 mod bitboard;
 mod chess_move;
 mod fen;
+mod game_history;
 mod game_status;
 mod movegen;
 mod piece;
@@ -17,6 +18,7 @@ pub use attacks::is_square_attacked;
 pub use bitboard::Bitboard;
 pub use chess_move::{Move, MoveKind};
 pub use fen::FenError;
+pub use game_history::GameHistory;
 pub use game_status::{
     GameStatus, can_claim_fifty_move_draw, game_status, has_insufficient_material,
 };
