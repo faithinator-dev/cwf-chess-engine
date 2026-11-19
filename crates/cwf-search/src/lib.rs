@@ -18,6 +18,7 @@ const INFINITY: i32 = 32_000;
 const MAX_QUIESCENCE_PLY: u8 = 8;
 const MAX_TT_ENTRIES: usize = 65_536;
 const HALF_MOVE_KEY_FACTOR: u64 = 0x9e37_79b9_7f4a_7c15;
+const MAX_SEARCH_PLY: usize = 128;
 
 /// Search limits supported by the engine API.
 #[derive(Clone, Copy, Debug)]
@@ -51,6 +52,8 @@ struct SearchContext<'a> {
     deadline: Option<Instant>,
     nodes: u64,
     transpositions: HashMap<u64, TranspositionEntry>,
+    killers: [[Option<Move>; 2]; MAX_SEARCH_PLY],
+    history: [[i32; 4096]; 2],
 }
 
 #[derive(Clone, Copy)]
@@ -91,6 +94,8 @@ pub fn search(
         deadline,
         nodes: 0,
         transpositions: HashMap::new(),
+        killers: [[None; 2]; MAX_SEARCH_PLY],
+        history: [[0; 4096]; 2],
     };
     let mut result = SearchResult {
         best_move: generate_legal_moves(position)?.into_iter().next(),
@@ -176,7 +181,7 @@ fn negamax(
         }
     }
     let table_move = cached.and_then(|entry| entry.best_move);
-    order_moves(position, &mut moves);
+    order_moves_with_heuristics(position, &mut moves, context, ply);
     if let Some(best) = table_move {
         if let Some(index) = moves.iter().position(|candidate| *candidate == best) {
             moves.swap(0, index);
@@ -185,7 +190,7 @@ fn negamax(
 
     let mut best_score = -INFINITY;
     let mut best_move = None;
-    for chess_move in moves {
+    for (move_index, chess_move) in moves.into_iter().enumerate() {
         if context.should_stop() {
             return None;
         }
@@ -193,21 +198,39 @@ fn negamax(
         if child.make_move(chess_move).is_err() {
             continue;
         }
-        let (child_score, _) = negamax(
-            &mut child,
-            depth - 1,
-            ply.saturating_add(1),
-            -beta,
-            -alpha,
-            context,
-        )?;
-        let score = -child_score;
+
+        let next_ply = ply.saturating_add(1);
+        let mut score = if move_index == 0 {
+            let (child_score, _) = negamax(
+                &mut child, depth - 1, next_ply, -beta, -alpha, context,
+            )?;
+            -child_score
+        } else {
+            // PVS first tests later moves with a null window. Only a move that
+            // improves alpha without reaching beta receives a full re-search.
+            let (child_score, _) = negamax(
+                &mut child, depth - 1, next_ply, -alpha - 1, -alpha, context,
+            )?;
+            -child_score
+        };
+        if move_index > 0 && score > alpha && score < beta {
+            let (child_score, _) = negamax(
+                &mut child, depth - 1, next_ply, -beta, -alpha, context,
+            )?;
+            score = -child_score;
+        }
+
         if score > best_score {
             best_score = score;
             best_move = Some(chess_move);
         }
-        alpha = alpha.max(score);
+        if score > alpha {
+            alpha = score;
+        }
         if alpha >= beta {
+            if is_quiet_move(position, chess_move) {
+                record_quiet_cutoff(context, position.side_to_move(), chess_move, depth, ply);
+            }
             break;
         }
     }
@@ -231,6 +254,58 @@ fn negamax(
         },
     );
     Some((best_score, best_move))
+}
+
+fn is_quiet_move(position: &Position, chess_move: Move) -> bool {
+    matches!(chess_move.kind(), MoveKind::Quiet | MoveKind::DoublePawnPush)
+        && position.piece_at(chess_move.to()).is_none()
+}
+
+fn history_index(chess_move: Move) -> usize {
+    usize::from(chess_move.from().index()) * 64 + usize::from(chess_move.to().index())
+}
+
+fn record_quiet_cutoff(
+    context: &mut SearchContext<'_>,
+    color: cwf_core::Color,
+    chess_move: Move,
+    depth: u8,
+    ply: u8,
+) {
+    let ply_index = usize::from(ply).min(MAX_SEARCH_PLY - 1);
+    let previous = context.killers[ply_index][0];
+    if previous != Some(chess_move) {
+        context.killers[ply_index][1] = previous;
+        context.killers[ply_index][0] = Some(chess_move);
+    }
+    let color_index = if color == cwf_core::Color::White { 0 } else { 1 };
+    let index = history_index(chess_move);
+    let bonus = i32::from(depth).pow(2).min(256);
+    context.history[color_index][index] =
+        (context.history[color_index][index] + bonus).min(16_384);
+}
+
+fn order_moves_with_heuristics(
+    position: &Position,
+    moves: &mut [Move],
+    context: &SearchContext<'_>,
+    ply: u8,
+) {
+    let ply_index = usize::from(ply).min(MAX_SEARCH_PLY - 1);
+    let color_index = if position.side_to_move() == cwf_core::Color::White { 0 } else { 1 };
+    let killers = context.killers[ply_index];
+    moves.sort_by_key(|chess_move| {
+        let mut score = move_order_score(position, *chess_move);
+        if is_quiet_move(position, *chess_move) {
+            if killers[0] == Some(*chess_move) {
+                score += 8_000;
+            } else if killers[1] == Some(*chess_move) {
+                score += 4_000;
+            }
+            score += context.history[color_index][history_index(*chess_move)];
+        }
+        -score
+    });
 }
 
 fn score_to_table(score: i32, ply: u8) -> i32 {
@@ -414,6 +489,8 @@ mod tests {
             deadline: None,
             nodes: 0,
             transpositions: HashMap::new(),
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; 4096]; 2],
         };
         let mut first_position = position.clone();
         let first = negamax(&mut first_position, 3, 0, -INFINITY, INFINITY, &mut context)
