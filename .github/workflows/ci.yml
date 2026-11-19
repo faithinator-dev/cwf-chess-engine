@@ -73,6 +73,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          { echo "commit=${GITHUB_SHA}"; echo "rustc=$(rustc --version)"; echo "os=$(uname -a)"; echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)"; echo "logical_cpus=$(nproc)"; echo "memory_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo)"; } > benchmark-metadata.txt
           cargo run --release -p cwf-engine -- --bench 5 > benchmark.csv
           grep -q '^case,depth,score_cp,nodes,elapsed_ms,nps,bestmove$' benchmark.csv
           test "$(wc -l < benchmark.csv)" -eq 5
@@ -81,7 +82,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cwf-engine-benchmark
-          path: benchmark.csv
+          path: |
+            benchmark.csv
+            benchmark-metadata.txt
           retention-days: 14
       - name: Smoke-test UCI handshake and best move
         shell: bash
@@ -92,10 +95,12 @@ jobs:
           grep -q '^readyok$' uci-output.txt
           grep -q '^info depth 2 ' uci-output.txt
           grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-output.txt
-          grep -q '^uciok$' uci-output.txt
-          grep -q '^readyok$' uci-output.txt
-          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-output.txt
           cat uci-output.txt
+          { printf 'uci\nisready\nposition fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\ngo depth 1\n'; sleep 1; printf 'quit\n'; } | cargo run -p cwf-engine -- --uci > uci-fen-output.txt
+          grep -q '^uciok$' uci-fen-output.txt
+          grep -q '^info depth 1 ' uci-fen-output.txt
+          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-fen-output.txt
+          cat uci-fen-output.txt
   build-binaries:
     name: Build runnable engine (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
