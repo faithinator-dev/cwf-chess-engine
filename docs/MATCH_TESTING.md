@@ -17,6 +17,6 @@ Arguments are baseline executable path, an even game count of at least two, sear
 
 ## CI diagnostic baseline
 
-CI builds the 0.8 baseline from commit `e7beb187673f59d69615a37c2c15068865993ffe` and runs eight games at depth 3 with an 80-ply cap against the current release build. Results are uploaded as a temporary artifact.
+CI builds the 0.8 baseline from commit `e7beb187673f59acedd2f6f53dcf895f848bfe93` and runs eight games at depth 3 with an 80-ply cap against the current release build. Results are uploaded as a temporary artifact.
 
 Eight games are only an initial smoke comparison. They are not enough to establish a reliable strength difference or publish an Elo rating. A stable release still needs a larger, repeated, color-balanced match sample with fixed hardware, time/depth settings, and recorded engine commits.

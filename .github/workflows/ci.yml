@@ -125,7 +125,7 @@ jobs:
       - name: Check out 0.8 baseline
         uses: actions/checkout@v6
         with:
-          ref: e7beb187673f59d69615a37c2c15068865993ffe
+          ref: e7beb187673f59acedd2f6f53dcf895f848bfe93
           path: baseline-src
       - name: Build 0.8 baseline engine
         run: cargo build --release --manifest-path baseline-src/Cargo.toml -p cwf-engine
