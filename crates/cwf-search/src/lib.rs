@@ -183,6 +183,18 @@ fn quiescence(
     context.nodes = context.nodes.saturating_add(1);
 
     let in_check = position.is_in_check(position.side_to_move()) == Some(true);
+    let mut moves = generate_legal_moves(position).ok()?;
+    if moves.is_empty() {
+        return Some(if in_check {
+            -MATE_SCORE + i32::from(ply)
+        } else {
+            0
+        });
+    }
+    if position.halfmove_clock() >= 150 || has_insufficient_material(position) {
+        return Some(0);
+    }
+
     let stand_pat = evaluate_for_side_to_move(position);
     if ply >= MAX_QUIESCENCE_PLY {
         return Some(stand_pat);
@@ -192,9 +204,6 @@ fn quiescence(
             return Some(beta);
         }
         alpha = alpha.max(stand_pat);
-    }
-
-    if !in_check {
         moves.retain(|chess_move| {
             matches!(
                 chess_move.kind(),
