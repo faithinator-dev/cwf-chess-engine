@@ -119,6 +119,12 @@ mod tests {
     }
 
     #[test]
+    fn opposite_coloured_bishops_are_not_classified_as_dead_material() {
+        let position = Position::from_fen("7k/8/8/8/8/8/8/2B2B1K w - - 0 1").unwrap();
+        assert!(!has_insufficient_material(&position));
+    }
+
+    #[test]
     fn does_not_misclassify_material_that_can_mate() {
         let position = Position::from_fen("7k/8/8/8/8/8/8/5N1K w - - 0 1").unwrap();
         // K+N vs K is dead; adding a pawn is not.
