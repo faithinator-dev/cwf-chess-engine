@@ -33,3 +33,7 @@ Artifacts are temporary CI builds retained for 14 days. They are development bui
 Version 0.3 is a terminal transcript, not a graphical board. The next integration milestone is UCI. UCI lets a chess GUI send positions and receive the engine's chosen moves using a standard text protocol. Once CWF Engine implements and passes UCI protocol tests, we can connect it to a desktop chess GUI and watch the moves on a board. See the [UCI protocol reference](https://backscattering.de/chess/uci/).
 
 A browser/mobile board is a later client project; the engine rules and move-selection code will remain separate from the interface.
+
+## What continuous integration checks
+
+Every change is checked for Rust formatting, Clippy warnings, and workspace tests. CI also runs a short self-play smoke test and builds release executables for Linux, Windows, and macOS. A successful workflow run publishes temporary operating-system-specific ZIP artifacts for 14 days.
