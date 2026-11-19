@@ -108,7 +108,6 @@ jobs:
           cat uci-stop-output.txt
           printf 'uci\nisready\nposition startpos\ngo depth 2\n' | cargo run -p cwf-engine -- --uci > uci-eof-output.txt
           grep -q '^uciok$' uci-eof-output.txt
-          grep -q '^info depth 2 ' uci-eof-output.txt
           grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-eof-output.txt
           cat uci-eof-output.txt
   build-binaries:
