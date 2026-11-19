@@ -1,8 +1,60 @@
 use std::process::ExitCode;
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use cwf_core::Position;
 use cwf_engine::play_self_game;
+use cwf_search::{SearchLimits, search};
 use cwf_uci::run_uci;
+
+fn run_bench(depth: u8) -> ExitCode {
+    const POSITIONS: [(&str, &str); 4] = [
+        ("startpos", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
+        ("opening", "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5"),
+        ("endgame", "8/5pk1/6p1/8/8/5P2/5KPP/8 w - - 0 40"),
+        ("mate-in-one", "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"),
+    ];
+
+    println!("case,depth,score_cp,nodes,elapsed_ms,nps,bestmove");
+    for (name, fen) in POSITIONS {
+        let position = match Position::from_fen(fen) {
+            Ok(position) => position,
+            Err(error) => {
+                eprintln!("Invalid benchmark position {name}: {error}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let result = match search(
+            &position,
+            SearchLimits {
+                max_depth: depth,
+                move_time: None,
+            },
+            &AtomicBool::new(false),
+        ) {
+            Ok(result) => result,
+            Err(error) => {
+                eprintln!("Benchmark search failed for {name}: {error:?}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let elapsed_ms = result.elapsed.as_millis();
+        let nps = if elapsed_ms == 0 {
+            result.nodes.saturating_mul(1000)
+        } else {
+            result.nodes.saturating_mul(1000) / elapsed_ms as u64
+        };
+        let best_move = result
+            .best_move
+            .map(cwf_engine::format_coordinate_move)
+            .unwrap_or_else(|| "0000".to_owned());
+        println!(
+            "{name},{},{},{},{},{nps},{best_move}",
+            result.completed_depth, result.score_cp, result.nodes, elapsed_ms
+        );
+    }
+    ExitCode::SUCCESS
+}
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
@@ -12,6 +64,19 @@ fn main() -> ExitCode {
         "--uci" => {
             run_uci();
             ExitCode::SUCCESS
+        }
+        "--bench" => {
+            let depth = match args.next() {
+                Some(value) => match value.parse::<u8>() {
+                    Ok(value) if (1..=12).contains(&value) => value,
+                    _ => {
+                        eprintln!("Expected a benchmark depth from 1 to 12.");
+                        return ExitCode::from(2);
+                    }
+                },
+                None => 5,
+            };
+            run_bench(depth)
         }
         "--self-play" => {
             let max_plies = match args.next() {
@@ -63,6 +128,7 @@ fn main() -> ExitCode {
             println!("Usage:");
             println!("  cwf-engine [--uci]");
             println!("  cwf-engine --self-play [MAX_PLIES]");
+            println!("  cwf-engine --bench [DEPTH]");
             println!();
             println!("With no arguments, the engine starts in UCI mode.");
             ExitCode::SUCCESS
