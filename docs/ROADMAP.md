@@ -35,7 +35,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Add terminal-game and transcript-legality regression tests.
 - [x] Add a command-line self-play demo and CI smoke test.
 - [x] Configure Linux, Windows, and macOS release executable artifacts.
-- [ ] Obtain a successful GitHub Actions run for formatting, Clippy, tests, smoke test, and all three binary builds.
+- [x] Obtain a successful GitHub Actions run for formatting, Clippy, tests, smoke test, and all three binary builds (run #109).
 
 **Exit gate:** no illegal moves in the test-game suite; terminal outcomes and cross-platform builds verified in CI.
 
@@ -67,7 +67,7 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 - [x] Run search asynchronously so isready and stop remain processable.
 - [x] Return info and bestmove responses, including terminal-position handling.
 - [x] Handle new-game lifecycle, quit, EOF, and protocol parser regressions.
-- [ ] Obtain a successful GitHub Actions run for formatting, Clippy, workspace tests, UCI smoke test, and Windows/Linux/macOS release builds.
+- [x] Obtain a successful GitHub Actions run for formatting, Clippy, workspace tests, UCI smoke test, and Windows/Linux/macOS release builds (run #109).
 
 **Exit gate:** stable sessions and correct supported search-limit handling verified in CI.
 
