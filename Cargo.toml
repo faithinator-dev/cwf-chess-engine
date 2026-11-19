@@ -3,6 +3,7 @@ members = [
     "crates/cwf-core",
     "crates/cwf-search",
     "crates/cwf-eval",
+    "crates/cwf-uci",
     "crates/cwf-engine",
 ]
 resolver = "3"
