@@ -45,12 +45,10 @@ fn run_bench(depth: u8) -> ExitCode {
         };
         let elapsed_ms = result.elapsed.as_millis();
         let elapsed_nanos = result.elapsed.as_nanos();
-        let nps = if elapsed_nanos == 0 {
-            0
-        } else {
-            ((u128::from(result.nodes) * 1_000_000_000) / elapsed_nanos).min(u128::from(u64::MAX))
-                as u64
-        };
+        let nps = (u128::from(result.nodes) * 1_000_000_000)
+            .checked_div(elapsed_nanos)
+            .unwrap_or(0)
+            .min(u128::from(u64::MAX)) as u64;
         let best_move = result
             .best_move
             .map(cwf_engine::format_coordinate_move)
