@@ -11,7 +11,7 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use cwf_core::{Position, generate_legal_moves};
-use cwf_search::{SearchLimits, SearchResult, search};
+use cwf_search::{SearchLimits, SearchResult, search_with_history};
 
 enum Event {
     Command(String),
@@ -47,6 +47,7 @@ pub fn run_uci() {
     });
 
     let mut position = Position::startpos();
+    let mut position_history = vec![position.zobrist_hash()];
     let mut active: Option<ActiveSearch> = None;
     let mut pending = VecDeque::new();
     let mut next_search_id = 1_u64;
@@ -83,11 +84,16 @@ pub fn run_uci() {
             "isready" => println!("readyok"),
             "ucinewgame" => {
                 stop_and_wait(&receiver, &mut pending, &mut active);
+                position_history.clear();
+                position_history.push(position.zobrist_hash());
             }
             "position" => {
                 stop_and_wait(&receiver, &mut pending, &mut active);
                 match parse_position(&command) {
-                    Ok(next_position) => position = next_position,
+                    Ok((next_position, next_history)) => {
+                        position = next_position;
+                        position_history = next_history;
+                    },
                     Err(error) => println!("info string position error: {error}"),
                 }
             }
@@ -95,13 +101,14 @@ pub fn run_uci() {
                 stop_and_wait(&receiver, &mut pending, &mut active);
                 let limits = parse_go_limits(&command, position.side_to_move());
                 let search_position = position.clone();
+                let previous_positions = position_history[..position_history.len().saturating_sub(1)].to_vec();
                 let stop = Arc::new(AtomicBool::new(false));
                 let worker_stop = Arc::clone(&stop);
                 let worker_sender = sender.clone();
                 let id = next_search_id;
                 next_search_id = next_search_id.saturating_add(1);
                 let handle = thread::spawn(move || {
-                    let result = search(&search_position, limits, &worker_stop)
+                    let result = search_with_history(&search_position, limits, &worker_stop, &previous_positions)
                         .map_err(|error| format!("{error:?}"));
                     let _ = worker_sender.send(Event::SearchFinished { id, result });
                 });
@@ -191,7 +198,7 @@ fn emit_search_result(result: Result<SearchResult, String>) {
     }
 }
 
-fn parse_position(command: &str) -> Result<Position, String> {
+fn parse_position(command: &str) -> Result<(Position, Vec<u64>), String> {
     let tokens: Vec<&str> = command.split_whitespace().collect();
     if tokens.len() < 2 {
         return Err("expected startpos or fen".to_owned());
@@ -210,6 +217,7 @@ fn parse_position(command: &str) -> Result<Position, String> {
         other => return Err(format!("unsupported position form: {other}")),
     };
 
+    let mut position_history = vec![position.zobrist_hash()];
     if let Some(index) = moves_index {
         for notation in &tokens[index + 1..] {
             let legal = generate_legal_moves(&position)
@@ -221,9 +229,10 @@ fn parse_position(command: &str) -> Result<Position, String> {
             position
                 .make_move(chess_move)
                 .map_err(|error| format!("could not apply move {notation}: {error:?}"))?;
+            position_history.push(position.zobrist_hash());
         }
     }
-    Ok(position)
+    Ok((position, position_history))
 }
 
 fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits {
@@ -332,7 +341,8 @@ mod tests {
 
     #[test]
     fn parses_start_position_and_uci_move_sequence() {
-        let position = parse_position("position startpos moves e2e4 e7e5 g1f3").unwrap();
+        let (position, history) = parse_position("position startpos moves e2e4 e7e5 g1f3").unwrap();
+        assert_eq!(history.len(), 4);
         assert_eq!(position.side_to_move(), cwf_core::Color::Black);
         assert_eq!(
             position
@@ -346,8 +356,19 @@ mod tests {
     #[test]
     fn parses_fen_position() {
         let fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-        let position = parse_position(&format!("position fen {fen}")).unwrap();
+        let (position, history) = parse_position(&format!("position fen {fen}")).unwrap();
+        assert_eq!(history.len(), 1);
         assert_eq!(position, Position::startpos());
+    }
+
+    
+    #[test]
+    fn tracks_repeated_positions_in_uci_move_history() {
+        let command = "position startpos moves g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8";
+        let (position, history) = parse_position(command).unwrap();
+        let root_hash = position.zobrist_hash();
+        assert_eq!(history.len(), 9);
+        assert_eq!(history.iter().filter(|hash| **hash == root_hash).count(), 3);
     }
 
     #[test]
