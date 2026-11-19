@@ -44,6 +44,7 @@ pub fn run_uci() {
                 Err(_) => break,
             }
         }
+        let _ = input_sender.send(Event::InputClosed);
     });
 
     let mut position = Position::startpos();
@@ -60,6 +61,10 @@ pub fn run_uci() {
                     emit_search_result(result);
                     clear_finished_search(id, &mut active);
                     continue;
+                }
+                Ok(Event::InputClosed) => {
+                    stop_and_wait(&receiver, &mut pending, &mut active);
+                    break;
                 }
                 Err(_) => break,
             },
@@ -79,7 +84,6 @@ pub fn run_uci() {
             "isready" => println!("readyok"),
             "ucinewgame" => {
                 stop_and_wait(&receiver, &mut pending, &mut active);
-                position = Position::startpos();
             }
             "position" => {
                 stop_and_wait(&receiver, &mut pending, &mut active);
