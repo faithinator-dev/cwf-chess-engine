@@ -390,8 +390,9 @@ mod tests {
     #[test]
     fn transposition_table_reuses_a_previously_searched_position() {
         let position = Position::startpos();
+        let stop = AtomicBool::new(false);
         let mut context = SearchContext {
-            stop: &AtomicBool::new(false),
+            stop: &stop,
             started: Instant::now(),
             deadline: None,
             nodes: 0,
