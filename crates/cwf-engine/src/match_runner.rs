@@ -35,7 +35,11 @@ impl UciOpponent {
             .map_err(|error| format!("could not start baseline engine: {error}"))?;
         let input = child.stdin.take().ok_or("baseline stdin unavailable")?;
         let output = BufReader::new(child.stdout.take().ok_or("baseline stdout unavailable")?);
-        let mut engine = Self { child, input, output };
+        let mut engine = Self {
+            child,
+            input,
+            output,
+        };
         engine.send("uci")?;
         engine.wait_for("uciok")?;
         engine.send("isready")?;
@@ -45,14 +49,18 @@ impl UciOpponent {
 
     fn send(&mut self, command: &str) -> Result<(), String> {
         writeln!(self.input, "{command}").map_err(|error| format!("UCI write failed: {error}"))?;
-        self.input.flush().map_err(|error| format!("UCI flush failed: {error}"))
+        self.input
+            .flush()
+            .map_err(|error| format!("UCI flush failed: {error}"))
     }
 
     fn wait_for(&mut self, expected: &str) -> Result<(), String> {
         let mut line = String::new();
         loop {
             line.clear();
-            let bytes = self.output.read_line(&mut line)
+            let bytes = self
+                .output
+                .read_line(&mut line)
                 .map_err(|error| format!("UCI read failed: {error}"))?;
             if bytes == 0 {
                 return Err(format!("baseline engine exited before {expected}"));
@@ -84,7 +92,9 @@ impl UciOpponent {
                 return Err("baseline engine exited during search".to_owned());
             }
             if let Some(notation) = line.trim().strip_prefix("bestmove ") {
-                return notation.split_whitespace().next()
+                return notation
+                    .split_whitespace()
+                    .next()
                     .map(str::to_owned)
                     .ok_or_else(|| "baseline returned an empty bestmove".to_owned());
             }
@@ -117,11 +127,16 @@ fn play_one_game(
 
     for _ in 0..max_plies {
         match game_status_with_history(&position, &history)
-            .map_err(|error| format!("rules status failed: {error:?}"))? {
+            .map_err(|error| format!("rules status failed: {error:?}"))?
+        {
             GameStatus::Checkmate { winner } => {
                 let current_won = (winner == Color::White) == current_is_white;
                 return Ok((
-                    if current_won { MatchResult::CurrentWin } else { MatchResult::BaselineWin },
+                    if current_won {
+                        MatchResult::CurrentWin
+                    } else {
+                        MatchResult::BaselineWin
+                    },
                     moves.len(),
                     "checkmate".to_owned(),
                 ));
@@ -141,13 +156,18 @@ fn play_one_game(
             let previous = &history.position_hashes()[..history.position_hashes().len() - 1];
             search_with_history(
                 &position,
-                SearchLimits { max_depth: depth, move_time: None },
+                SearchLimits {
+                    max_depth: depth,
+                    move_time: None,
+                },
                 &AtomicBool::new(false),
                 previous,
             )
             .map_err(|error| format!("current engine search failed: {error:?}"))?
             .best_move
-            .ok_or_else(|| "current engine returned no move in a non-terminal position".to_owned())?
+            .ok_or_else(|| {
+                "current engine returned no move in a non-terminal position".to_owned()
+            })?
         } else {
             let notation = opponent.best_move(&moves, depth)?;
             generate_legal_moves(&position)
@@ -158,18 +178,24 @@ fn play_one_game(
         };
 
         let notation = format_coordinate_move(chess_move);
-        position.make_move(chess_move)
+        position
+            .make_move(chess_move)
             .map_err(|error| format!("move application failed: {error:?}"))?;
         history.record(&position);
         moves.push(notation);
     }
 
     match game_status_with_history(&position, &history)
-        .map_err(|error| format!("final rules status failed: {error:?}"))? {
+        .map_err(|error| format!("final rules status failed: {error:?}"))?
+    {
         GameStatus::Checkmate { winner } => {
             let current_won = (winner == Color::White) == current_is_white;
             Ok((
-                if current_won { MatchResult::CurrentWin } else { MatchResult::BaselineWin },
+                if current_won {
+                    MatchResult::CurrentWin
+                } else {
+                    MatchResult::BaselineWin
+                },
                 moves.len(),
                 "checkmate".to_owned(),
             ))
@@ -186,7 +212,9 @@ pub fn run_baseline_match(
     max_plies: usize,
 ) -> Result<(), String> {
     if games < 2 || games % 2 != 0 || !(1..=8).contains(&depth) || max_plies == 0 {
-        return Err("match requires an even game count >= 2, depth 1..=8, and positive ply cap".to_owned());
+        return Err(
+            "match requires an even game count >= 2, depth 1..=8, and positive ply cap".to_owned(),
+        );
     }
     let mut opponent = UciOpponent::start(baseline_path)?;
     let mut current_wins = 0_u8;
@@ -198,9 +226,18 @@ pub fn run_baseline_match(
         let (result, plies, termination) =
             play_one_game(&mut opponent, current_is_white, depth, max_plies)?;
         let result_text = match result {
-            MatchResult::CurrentWin => { current_wins += 1; "current-win" }
-            MatchResult::BaselineWin => { baseline_wins += 1; "baseline-win" }
-            MatchResult::Draw => { draws += 1; "draw" }
+            MatchResult::CurrentWin => {
+                current_wins += 1;
+                "current-win"
+            }
+            MatchResult::BaselineWin => {
+                baseline_wins += 1;
+                "baseline-win"
+            }
+            MatchResult::Draw => {
+                draws += 1;
+                "draw"
+            }
         };
         println!(
             "{},{},{},{},{}",
