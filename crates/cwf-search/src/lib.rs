@@ -256,7 +256,10 @@ fn negamax(
 fn is_quiet_move(position: &Position, chess_move: Move) -> bool {
     matches!(
         chess_move.kind(),
-        MoveKind::Quiet | MoveKind::DoublePawnPush
+        MoveKind::Quiet
+            | MoveKind::DoublePawnPush
+            | MoveKind::KingSideCastle
+            | MoveKind::QueenSideCastle
     ) && position.piece_at(chess_move.to()).is_none()
 }
 
@@ -525,6 +528,30 @@ mod tests {
         let mut moves = generate_legal_moves(&position).unwrap();
         order_moves_with_heuristics(&position, &mut moves, &context, 0);
         assert_eq!(moves.first(), Some(&killer));
+    }
+
+    #[test]
+    fn quiet_cutoff_updates_killer_and_history_tables() {
+        let position = Position::startpos();
+        let stop = AtomicBool::new(false);
+        let mut context = SearchContext {
+            stop: &stop,
+            started: Instant::now(),
+            deadline: None,
+            nodes: 0,
+            transpositions: HashMap::new(),
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; 4096]; 2],
+        };
+        let quiet = Move::new(
+            cwf_core::Square::from_algebraic("g1").unwrap(),
+            cwf_core::Square::from_algebraic("f3").unwrap(),
+            MoveKind::Quiet,
+        );
+        record_quiet_cutoff(&mut context, cwf_core::Color::White, quiet, 4, 2);
+        assert_eq!(context.killers[2][0], Some(quiet));
+        assert_eq!(context.history[0][history_index(quiet)], 16);
+        assert_eq!(context.history[1][history_index(quiet)], 0);
     }
 
     #[test]
