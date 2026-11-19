@@ -3,6 +3,7 @@
 //! This is the first real search baseline. It prioritizes correctness and
 //! transparent behavior; transposition tables and advanced ordering come later.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
@@ -15,6 +16,7 @@ use cwf_eval::evaluate_for_side_to_move;
 const MATE_SCORE: i32 = 30_000;
 const INFINITY: i32 = 32_000;
 const MAX_QUIESCENCE_PLY: u8 = 8;
+const MAX_TT_ENTRIES: usize = 65_536;
 
 /// Search limits supported by the engine API.
 #[derive(Clone, Copy, Debug)]
@@ -47,7 +49,19 @@ struct SearchContext<'a> {
     started: Instant,
     deadline: Option<Instant>,
     nodes: u64,
+    transpositions: HashMap<u64, TranspositionEntry>,
 }
+
+#[derive(Clone, Copy)]
+struct TranspositionEntry {
+    depth: u8,
+    score: i32,
+    bound: Bound,
+    best_move: Option<Move>,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Bound { Exact, Lower, Upper }
 
 impl SearchContext<'_> {
     fn should_stop(&self) -> bool {
@@ -71,6 +85,7 @@ pub fn search(
         started,
         deadline,
         nodes: 0,
+        transpositions: HashMap::new(),
     };
     let mut result = SearchResult {
         best_move: generate_legal_moves(position)?.into_iter().next(),
@@ -135,7 +150,26 @@ fn negamax(
     if depth == 0 {
         return quiescence(position, ply, alpha, beta, context).map(|score| (score, None));
     }
+
+    let original_alpha = alpha;
+    let key = position.zobrist_hash();
+    let cached = context.transpositions.get(&key).copied();
+    if let Some(entry) = cached.filter(|entry| entry.depth >= depth) {
+        let score = score_from_table(entry.score, ply);
+        match entry.bound {
+            Bound::Exact => return Some((score, entry.best_move)),
+            Bound::Lower if score >= beta => return Some((score, entry.best_move)),
+            Bound::Upper if score <= alpha => return Some((score, entry.best_move)),
+            _ => {}
+        }
+    }
+    let table_move = cached.and_then(|entry| entry.best_move);
     order_moves(position, &mut moves);
+    if let Some(best) = table_move {
+        if let Some(index) = moves.iter().position(|candidate| *candidate == best) {
+            moves.swap(0, index);
+        }
+    }
 
     let mut best_score = -INFINITY;
     let mut best_move = None;
@@ -165,7 +199,35 @@ fn negamax(
             break;
         }
     }
+    let bound = if best_score <= original_alpha {
+        Bound::Upper
+    } else if best_score >= beta {
+        Bound::Lower
+    } else {
+        Bound::Exact
+    };
+    if context.transpositions.len() >= MAX_TT_ENTRIES {
+        context.transpositions.clear();
+    }
+    context.transpositions.insert(key, TranspositionEntry {
+        depth,
+        score: score_to_table(best_score, ply),
+        bound,
+        best_move,
+    });
     Some((best_score, best_move))
+}
+
+fn score_to_table(score: i32, ply: u8) -> i32 {
+    if score >= MATE_SCORE - 100 { score + i32::from(ply) }
+    else if score <= -MATE_SCORE + 100 { score - i32::from(ply) }
+    else { score }
+}
+
+fn score_from_table(score: i32, ply: u8) -> i32 {
+    if score >= MATE_SCORE - 100 { score - i32::from(ply) }
+    else if score <= -MATE_SCORE + 100 { score + i32::from(ply) }
+    else { score }
 }
 
 fn quiescence(
