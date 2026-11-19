@@ -271,9 +271,7 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
         };
         if let Some(remaining) = remaining {
             let allocation = (remaining / 30).saturating_add(increment.saturating_mul(3) / 4);
-            move_time = Some(Duration::from_millis(
-                allocation.clamp(10, remaining.max(10)),
-            ));
+            move_time = Some(Duration::from_millis(allocation.min(remaining)));
         }
     }
 
@@ -316,6 +314,15 @@ mod tests {
     #[test]
     fn rejects_illegal_position_moves() {
         assert!(parse_position("position startpos moves e2e5").is_err());
+    }
+
+    #[test]
+    fn allocates_a_bounded_slice_from_clock_and_increment() {
+        let limits = parse_go_limits(
+            "go wtime 30000 btime 40000 winc 1000 binc 500",
+            cwf_core::Color::White,
+        );
+        assert_eq!(limits.move_time, Some(Duration::from_millis(1750)));
     }
 
     #[test]
