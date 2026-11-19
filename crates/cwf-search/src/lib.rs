@@ -510,8 +510,7 @@ mod tests {
 
     #[test]
     fn quiescence_at_its_limit_still_escapes_check() {
-        let mut position =
-            Position::from_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1").unwrap();
+        let mut position = Position::from_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1").unwrap();
         assert_eq!(position.is_in_check(cwf_core::Color::White), Some(true));
         let stop = AtomicBool::new(false);
         let mut context = SearchContext {
