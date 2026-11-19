@@ -1,7 +1,9 @@
 //! Game orchestration for the first playable CWF Engine milestone.
 
 use cwf_core::{GameStatus, Move, MoveError, MoveGenerationError, MoveKind, Position, game_status};
-use cwf_search::choose_move;
+use std::sync::atomic::AtomicBool;
+
+use cwf_search::{SearchLimits, search};
 
 /// A reproducible coordinate-notation game transcript.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -48,7 +50,15 @@ pub fn play_self_game(mut position: Position, max_plies: usize) -> Result<GameRe
             }
         }
 
-        let chess_move = choose_move(&position)?.ok_or(GameError::MoveGeneration(
+        let search_result = search(
+            &position,
+            SearchLimits {
+                max_depth: 2,
+                move_time: None,
+            },
+            &AtomicBool::new(false),
+        )?;
+        let chess_move = search_result.best_move.ok_or(GameError::MoveGeneration(
             MoveGenerationError::MissingKing(position.side_to_move()),
         ))?;
         transcript.push(format_coordinate_move(chess_move));
