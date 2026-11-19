@@ -360,6 +360,15 @@ mod tests {
     }
 
     #[test]
+    fn allocates_clock_for_black_to_move() {
+        let limits = parse_go_limits(
+            "go wtime 30000 btime 12000 winc 1000 binc 200",
+            cwf_core::Color::Black,
+        );
+        assert_eq!(limits.move_time, Some(Duration::from_millis(550)));
+    }
+
+    #[test]
     fn parses_depth_and_movetime_limits() {
         let depth = parse_go_limits("go depth 7", cwf_core::Color::White);
         assert_eq!(depth.max_depth, 7);
