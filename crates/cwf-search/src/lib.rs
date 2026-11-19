@@ -559,7 +559,6 @@ mod tests {
 
     #[test]
     fn quiet_cutoff_updates_killer_and_history_tables() {
-        let position = Position::startpos();
         let stop = AtomicBool::new(false);
         let mut context = SearchContext {
             stop: &stop,
