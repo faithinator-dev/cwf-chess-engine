@@ -76,3 +76,33 @@ jobs:
 
       - name: Run tests
         run: cargo test --workspace
+
+      - name: Smoke-test the playable engine
+        run: cargo run -p cwf-engine -- --self-play 24
+
+  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
