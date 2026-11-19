@@ -2,7 +2,7 @@ use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
 use cwf_core::Position;
-use cwf_engine::play_self_game;
+use cwf_engine::{play_self_game, run_baseline_match};
 use cwf_search::{SearchLimits, search};
 use cwf_uci::run_uci;
 
@@ -83,6 +83,39 @@ fn main() -> ExitCode {
             };
             run_bench(depth)
         }
+        "--match" => {
+            let Some(baseline_path) = args.next() else {
+                eprintln!("Usage: cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]");
+                return ExitCode::from(2);
+            };
+            let parse = |value: Option<String>, default: usize, name: &str| -> Result<usize, ExitCode> {
+                match value {
+                    Some(value) => value.parse::<usize>().map_err(|_| {
+                        eprintln!("Invalid {name}: {value}");
+                        ExitCode::from(2)
+                    }),
+                    None => Ok(default),
+                }
+            };
+            let games = match parse(args.next(), 4, "game count") {
+                Ok(value) if value <= u8::MAX as usize => value as u8,
+                Ok(_) => { eprintln!("Game count is too large."); return ExitCode::from(2); }
+                Err(code) => return code,
+            };
+            let depth = match parse(args.next(), 3, "depth") {
+                Ok(value) if value <= u8::MAX as usize => value as u8,
+                Ok(_) => { eprintln!("Depth is too large."); return ExitCode::from(2); }
+                Err(code) => return code,
+            };
+            let max_plies = match parse(args.next(), 80, "ply cap") {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            match run_baseline_match(&baseline_path, games, depth, max_plies) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => { eprintln!("Match failed: {error}"); ExitCode::FAILURE }
+            }
+        }
         "--self-play" => {
             let max_plies = match args.next() {
                 Some(value) => match value.parse::<usize>() {
@@ -133,6 +166,7 @@ fn main() -> ExitCode {
             println!("Usage:");
             println!("  cwf-engine [--uci]");
             println!("  cwf-engine --self-play [MAX_PLIES]");
+            println!("  cwf-engine --match BASELINE_ENGINE [GAMES] [DEPTH] [MAX_PLIES]");
             println!("  cwf-engine --bench [DEPTH]");
             println!();
             println!("With no arguments, the engine starts in UCI mode.");
