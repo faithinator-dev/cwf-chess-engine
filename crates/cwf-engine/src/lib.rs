@@ -6,6 +6,9 @@ use cwf_core::{
 };
 use std::sync::atomic::AtomicBool;
 
+mod match_runner;
+pub use match_runner::run_baseline_match;
+
 use cwf_search::{SearchLimits, search_with_history};
 
 /// A reproducible coordinate-notation game transcript.
