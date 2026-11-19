@@ -87,10 +87,11 @@ pub fn evaluate(position: &Position) -> i32 {
 
 /// A lightweight opening-principles score, in centipawns.
 fn opening_score(position: &Position, color: Color) -> i32 {
-    let (knight_home, bishop_home, queen_home, king_castled_squares) = match color {
-        Color::White => ([1, 6], [2, 5], 3, [2, 6]),
-        Color::Black => ([57, 62], [58, 61], 59, [58, 62]),
-    };
+    let (knight_home, bishop_home, queen_home, king_castled_squares, castled_rook_squares) =
+        match color {
+            Color::White => ([1, 6], [2, 5], 3, [2, 6], [3, 5]),
+            Color::Black => ([57, 62], [58, 61], 59, [58, 62], [59, 61]),
+        };
 
     let mut developed_knights = 0;
     let mut developed_bishops = 0;
@@ -130,7 +131,13 @@ fn opening_score(position: &Position, color: Color) -> i32 {
     let rights = position.castling_rights();
     let has_castling_rights =
         rights.can_castle_king_side(color) || rights.can_castle_queen_side(color);
-    if king_castled && !has_castling_rights {
+    let rook_completed_castle = castled_rook_squares.iter().any(|index| {
+        let square = Square::from_index(*index).expect("constant square");
+        position.piece_at(square).is_some_and(|piece| {
+            piece.color() == color && piece.kind() == PieceKind::Rook
+        })
+    });
+    if king_castled && rook_completed_castle && !has_castling_rights {
         score += 30;
     }
 
@@ -174,6 +181,29 @@ mod tests {
             Position::from_fen("rnbqkbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3")
                 .unwrap();
         assert!(opening_score(&queen_out, Color::White) < opening_score(&queen_home, Color::White));
+    }
+
+    #[test]
+    fn opening_guidance_fades_after_move_twelve() {
+        let early =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 8")
+                .unwrap();
+        let late =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 20")
+                .unwrap();
+        assert!(evaluate(&early) > evaluate(&late));
+    }
+
+    #[test]
+    fn opening_guidance_is_colour_symmetric() {
+        let white =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5")
+                .unwrap();
+        let black =
+            Position::from_fen("rnb1kbnr/pppp1ppp/2n2n2/2b1p3/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 5")
+                .unwrap();
+        assert!(evaluate(&white).abs() < 100);
+        assert!(evaluate(&black).abs() < 100);
     }
 
     #[test]
