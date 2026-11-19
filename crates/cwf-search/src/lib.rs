@@ -83,46 +83,84 @@ impl SearchContext<'_> {
 }
 
 /// Searches without prior game-history context.
-pub fn search(position: &Position, limits: SearchLimits, stop: &AtomicBool) -> Result<SearchResult, MoveGenerationError> {
+pub fn search(
+    position: &Position,
+    limits: SearchLimits,
+    stop: &AtomicBool,
+) -> Result<SearchResult, MoveGenerationError> {
     search_internal(position, limits, stop, &[], false)
 }
 
 /// Searches with hashes of positions that occurred before the root position.
 /// Transposition-table score reuse is disabled because repetition is path-dependent.
-pub fn search_with_history(position: &Position, limits: SearchLimits, stop: &AtomicBool, previous_positions: &[u64]) -> Result<SearchResult, MoveGenerationError> {
+pub fn search_with_history(
+    position: &Position,
+    limits: SearchLimits,
+    stop: &AtomicBool,
+    previous_positions: &[u64],
+) -> Result<SearchResult, MoveGenerationError> {
     search_internal(position, limits, stop, previous_positions, true)
 }
 
-fn search_internal(position: &Position, limits: SearchLimits, stop: &AtomicBool, previous_positions: &[u64], repetition_aware: bool) -> Result<SearchResult, MoveGenerationError> {
+fn search_internal(
+    position: &Position,
+    limits: SearchLimits,
+    stop: &AtomicBool,
+    previous_positions: &[u64],
+    repetition_aware: bool,
+) -> Result<SearchResult, MoveGenerationError> {
     let started = Instant::now();
     let deadline = limits.move_time.map(|duration| started + duration);
     let mut repetition_history = previous_positions.to_vec();
     repetition_history.push(position.zobrist_hash());
     let mut context = SearchContext {
-        stop, started, deadline, nodes: 0, transpositions: HashMap::new(),
-        killers: [[None; 2]; MAX_SEARCH_PLY], history: [[0; 4096]; 2],
-        repetition_history, repetition_aware,
+        stop,
+        started,
+        deadline,
+        nodes: 0,
+        transpositions: HashMap::new(),
+        killers: [[None; 2]; MAX_SEARCH_PLY],
+        history: [[0; 4096]; 2],
+        repetition_history,
+        repetition_aware,
     };
     let mut result = SearchResult {
         best_move: generate_legal_moves(position)?.into_iter().next(),
-        score_cp: evaluate_for_side_to_move(position), completed_depth: 0, nodes: 0, elapsed: Duration::ZERO,
+        score_cp: evaluate_for_side_to_move(position),
+        completed_depth: 0,
+        nodes: 0,
+        elapsed: Duration::ZERO,
     };
     for depth in 1..=limits.max_depth.max(1) {
-        if context.should_stop() { break; }
+        if context.should_stop() {
+            break;
+        }
         let mut working = position.clone();
         let iteration = negamax(&mut working, depth, 0, -INFINITY, INFINITY, &mut context);
-        let Some((score, best_move)) = iteration else { break; };
-        result.best_move = best_move; result.score_cp = score; result.completed_depth = depth;
-        result.nodes = context.nodes; result.elapsed = context.started.elapsed();
-        if score.abs() >= MATE_SCORE - 100 { break; }
+        let Some((score, best_move)) = iteration else {
+            break;
+        };
+        result.best_move = best_move;
+        result.score_cp = score;
+        result.completed_depth = depth;
+        result.nodes = context.nodes;
+        result.elapsed = context.started.elapsed();
+        if score.abs() >= MATE_SCORE - 100 {
+            break;
+        }
     }
-    result.nodes = context.nodes; result.elapsed = context.started.elapsed();
+    result.nodes = context.nodes;
+    result.elapsed = context.started.elapsed();
     Ok(result)
 }
 
 fn is_threefold_repetition(position: &Position, history: &[u64]) -> bool {
     let hash = position.zobrist_hash();
-    history.iter().filter(|candidate| **candidate == hash).count() >= 3
+    history
+        .iter()
+        .filter(|candidate| **candidate == hash)
+        .count()
+        >= 3
 }
 
 fn transposition_key(position: &Position) -> u64 {
@@ -145,7 +183,10 @@ fn negamax(
     }
     context.nodes = context.nodes.saturating_add(1);
 
-    if context.repetition_aware && ply > 0 && is_threefold_repetition(position, &context.repetition_history) {
+    if context.repetition_aware
+        && ply > 0
+        && is_threefold_repetition(position, &context.repetition_history)
+    {
         return Some((0, None));
     }
 
@@ -170,7 +211,11 @@ fn negamax(
 
     let original_alpha = alpha;
     let key = transposition_key(position);
-    let cached = if context.repetition_aware { None } else { context.transpositions.get(&key).copied() };
+    let cached = if context.repetition_aware {
+        None
+    } else {
+        context.transpositions.get(&key).copied()
+    };
     if let Some(entry) = cached.filter(|entry| entry.depth >= depth) {
         let score = score_from_table(entry.score, ply);
         match entry.bound {
@@ -241,10 +286,18 @@ fn negamax(
         Bound::Exact
     };
     if !context.repetition_aware {
-        if context.transpositions.len() >= MAX_TT_ENTRIES { context.transpositions.clear(); }
-        context.transpositions.insert(key, TranspositionEntry {
-            depth, score: score_to_table(best_score, ply), bound, best_move,
-        });
+        if context.transpositions.len() >= MAX_TT_ENTRIES {
+            context.transpositions.clear();
+        }
+        context.transpositions.insert(
+            key,
+            TranspositionEntry {
+                depth,
+                score: score_to_table(best_score, ply),
+                bound,
+                best_move,
+            },
+        );
     }
     Some((best_score, best_move))
 }
@@ -348,7 +401,15 @@ fn quiescence(
     }
     context.nodes = context.nodes.saturating_add(1);
 
-    if context.repetition_aware && ply > 0 && context.repetition_history.iter().filter(|hash| **hash == position.zobrist_hash()).count() >= 3 {
+    if context.repetition_aware
+        && ply > 0
+        && context
+            .repetition_history
+            .iter()
+            .filter(|hash| **hash == position.zobrist_hash())
+            .count()
+            >= 3
+    {
         return Some(0);
     }
 
@@ -381,19 +442,26 @@ fn quiescence(
             }
             let child_hash = child.zobrist_hash();
             context.repetition_history.push(child_hash);
-            let repeated = context.repetition_aware && context.repetition_history.iter().filter(|hash| **hash == child_hash).count() >= 3;
+            let repeated = context.repetition_aware
+                && context
+                    .repetition_history
+                    .iter()
+                    .filter(|hash| **hash == child_hash)
+                    .count()
+                    >= 3;
             let replies = generate_legal_moves(&child).ok()?;
-            let score = if repeated || child.halfmove_clock() >= 150 || has_insufficient_material(&child) {
-                0
-            } else if replies.is_empty() {
-                if child.is_in_check(child.side_to_move()) == Some(true) {
-                    MATE_SCORE - i32::from(ply.saturating_add(1))
-                } else {
+            let score =
+                if repeated || child.halfmove_clock() >= 150 || has_insufficient_material(&child) {
                     0
-                }
-            } else {
-                -evaluate_for_side_to_move(&child)
-            };
+                } else if replies.is_empty() {
+                    if child.is_in_check(child.side_to_move()) == Some(true) {
+                        MATE_SCORE - i32::from(ply.saturating_add(1))
+                    } else {
+                        0
+                    }
+                } else {
+                    -evaluate_for_side_to_move(&child)
+                };
             context.repetition_history.pop();
             best = best.max(score);
         }
