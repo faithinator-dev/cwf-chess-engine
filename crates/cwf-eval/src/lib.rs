@@ -133,9 +133,9 @@ fn opening_score(position: &Position, color: Color) -> i32 {
         rights.can_castle_king_side(color) || rights.can_castle_queen_side(color);
     let rook_completed_castle = castled_rook_squares.iter().any(|index| {
         let square = Square::from_index(*index).expect("constant square");
-        position.piece_at(square).is_some_and(|piece| {
-            piece.color() == color && piece.kind() == PieceKind::Rook
-        })
+        position
+            .piece_at(square)
+            .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::Rook)
     });
     if king_castled && rook_completed_castle && !has_castling_rights {
         score += 30;
