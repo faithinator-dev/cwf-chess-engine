@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           files=(
             README.md LICENSE NOTICE CONTRIBUTING.md SECURITY.md
-            Cargo.toml rust-toolchain.toml
+            Cargo.toml Cargo.lock rust-toolchain.toml
             docs/PROJECT_SPEC.md docs/ARCHITECTURE.md docs/ROADMAP.md docs/RELEASE_CHECKLIST.md
-            docs/TESTING_STRATEGY.md docs/BENCHMARKING.md docs/PLAYING.md docs/UCI.md
+            docs/TESTING_STRATEGY.md docs/BENCHMARKING.md docs/PLAYING.md docs/UCI.md docs/DEPENDENCY_AUDIT.md
           )
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
@@ -101,6 +101,131 @@ jobs:
           grep -q '^info depth 1 ' uci-fen-output.txt
           grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-fen-output.txt
           cat uci-fen-output.txt
+          { printf 'uci\nisready\nucinewgame\nposition startpos\ngo infinite\n'; sleep 0.1; printf 'stop\n'; sleep 0.1; printf 'quit\n'; } | cargo run -p cwf-engine -- --uci > uci-stop-output.txt
+          grep -q '^uciok  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
+ uci-stop-output.txt
+          grep -q '^readyok  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
+ uci-stop-output.txt
+          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
+ uci-stop-output.txt
+          cat uci-stop-output.txt
+          printf 'uci\\nisready\\nposition startpos\\ngo depth 2\\n' | cargo run -p cwf-engine -- --uci > uci-eof-output.txt
+          grep -q '^uciok  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
+ uci-eof-output.txt
+          grep -q '^info depth 2 ' uci-eof-output.txt
+          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)  build-binaries:
+    name: Build runnable engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        run: cargo build --release -p cwf-engine
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cwf-engine-${{ matrix.os }}
+          path: |
+            target/release/cwf-engine
+            target/release/cwf-engine.exe
+          if-no-files-found: error
+          retention-days: 14
+ uci-eof-output.txt
+          cat uci-eof-output.txt
   build-binaries:
     name: Build runnable engine (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
