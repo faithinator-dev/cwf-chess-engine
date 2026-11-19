@@ -96,6 +96,9 @@ mod tests {
         let white = Position::from_fen("7k/8/8/8/8/8/8/Q6K w - - 0 1").unwrap();
         let black = Position::from_fen("7k/8/8/8/8/8/8/Q6K b - - 0 1").unwrap();
         assert!(evaluate(&white) > 800);
-        assert_eq!(evaluate_for_side_to_move(&white), -evaluate_for_side_to_move(&black));
+        assert_eq!(
+            evaluate_for_side_to_move(&white),
+            -evaluate_for_side_to_move(&black)
+        );
     }
 }
