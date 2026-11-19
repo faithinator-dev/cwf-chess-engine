@@ -87,11 +87,10 @@ pub fn evaluate(position: &Position) -> i32 {
 
 /// A lightweight opening-principles score, in centipawns.
 fn opening_score(position: &Position, color: Color) -> i32 {
-    let (knight_home, bishop_home, queen_home, king_castled, king_side_right, queen_side_right) =
-        match color {
-            Color::White => ([1, 6], [2, 5], 3, [2, 6], true, true),
-            Color::Black => ([57, 62], [58, 61], 59, [58, 62], true, true),
-        };
+    let (knight_home, bishop_home, queen_home, king_castled) = match color {
+        Color::White => ([1, 6], [2, 5], 3, [2, 6]),
+        Color::Black => ([57, 62], [58, 61], 59, [58, 62]),
+    };
 
     let mut score = 0;
     for home in knight_home {
@@ -150,11 +149,8 @@ fn opening_score(position: &Position, color: Color) -> i32 {
             .is_some_and(|piece| piece.color() == color && piece.kind() == PieceKind::King)
     });
     let rights = position.castling_rights();
-    let has_castling_rights = if king_side_right && queen_side_right {
-        rights.can_castle_king_side(color) || rights.can_castle_queen_side(color)
-    } else {
-        false
-    };
+    let has_castling_rights =
+        rights.can_castle_king_side(color) || rights.can_castle_queen_side(color);
     if king_castled_square && !has_castling_rights {
         score += 30;
     }
@@ -193,6 +189,34 @@ mod tests {
     #[test]
     fn starting_position_is_materially_balanced() {
         assert_eq!(evaluate(&Position::startpos()), 0);
+    }
+
+    #[test]
+    fn opening_score_rewards_minor_piece_development() {
+        let starting = Position::from_fen(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 4",
+        )
+        .unwrap();
+        let developed = Position::from_fen(
+            "rnbqkbnr/pppppppp/8/8/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 4",
+        )
+        .unwrap();
+        assert!(opening_score(&developed, Color::White) > opening_score(&starting, Color::White));
+    }
+
+    #[test]
+    fn opening_score_discourages_early_queen_development() {
+        let queen_home =
+            Position::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 3")
+                .unwrap();
+        let queen_out = Position::from_fen(
+            "rnb1kbnr/pppppppp/8/8/8/7Q/PPPPPPPP/RNB1KBNR w KQkq - 0 3",
+        )
+        .unwrap();
+        assert!(
+            opening_score(&queen_out, Color::White)
+                < opening_score(&queen_home, Color::White)
+        );
     }
 
     #[test]
