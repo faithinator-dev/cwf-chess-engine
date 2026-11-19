@@ -26,7 +26,7 @@ Cargo.lock contains only these five workspace packages. No crates.io or other th
 
 ## Unsafe Rust scan
 
-A source scan of the 17 Rust files present at this audit found no occurrences of the Rust `unsafe` keyword. This is a repository scan, not a formal proof of memory safety.
+A source scan of all 18 Rust files on the current main branch found no occurrences of the Rust `unsafe` keyword. This is a repository scan, not a formal proof of memory safety.
 
 ## Ongoing policy
 
