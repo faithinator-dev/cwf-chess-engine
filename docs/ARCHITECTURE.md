@@ -19,7 +19,7 @@ The actual Rust dependency graph must be acyclic. The core must not depend on hi
 Square, piece, move, and position representations; FEN; attack detection; legal move generation; make/unmake; rule-state hashing; perft. No search strategy, evaluation heuristics, or UCI I/O.
 
 ### cwf-search
-Negamax, alpha-beta, search limits/results, iterative deepening, move ordering, quiescence, principal variation search, transposition table, and instrumentation. Consumes core position operations and evaluation.
+The first milestone provides a deterministic legality-first move selector. Later work adds negamax, alpha-beta, search limits/results, iterative deepening, move ordering, quiescence, principal variation search, transposition table, and instrumentation. Consumes core position operations and evaluation.
 
 ### cwf-eval
 Static evaluation, material and piece-square terms, later mobility/king-safety/pawn-structure terms, tuning tools, and a future experimental NNUE interface.
@@ -28,7 +28,7 @@ Static evaluation, material and piece-square terms, later mobility/king-safety/p
 UCI parsing/formatting, command lifecycle, stop handling, and protocol tests. It must not duplicate chess rules.
 
 ### cwf-engine
-Executable entry point, configuration, and wiring of the other components.
+Executable entry point, configuration, and wiring of the other components. The first playable version runs deterministic self-play games and prints coordinate-notation transcripts.
 
 ## Position state
 Preserve piece placement, side to move, castling rights, en-passant state, halfmove clock, fullmove number, and hash state. Make/unmake must restore every field and the hash exactly.
