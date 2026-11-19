@@ -118,6 +118,7 @@ enum MatchResult {
 
 fn play_one_game(
     opponent: &mut UciOpponent,
+    opening: &[&str],
     current_is_white: bool,
     depth: u8,
     max_plies: usize,
@@ -126,8 +127,20 @@ fn play_one_game(
     let mut position = Position::startpos();
     let mut history = GameHistory::new(&position);
     let mut moves = Vec::with_capacity(max_plies.min(160));
+    for notation in opening {
+        let chess_move = generate_legal_moves(&position)
+            .map_err(|error| format!("opening move generation failed: {error:?}"))?
+            .into_iter()
+            .find(|candidate| format_coordinate_move(*candidate) == *notation)
+            .ok_or_else(|| format!("invalid match opening move {notation}"))?;
+        position
+            .make_move(chess_move)
+            .map_err(|error| format!("opening move application failed: {error:?}"))?;
+        history.record(&position);
+        moves.push((*notation).to_owned());
+    }
 
-    for _ in 0..max_plies {
+    for _ in moves.len()..max_plies {
         match game_status_with_history(&position, &history)
             .map_err(|error| format!("rules status failed: {error:?}"))?
         {
@@ -222,11 +235,21 @@ pub fn run_baseline_match(
     let mut current_wins = 0_u8;
     let mut baseline_wins = 0_u8;
     let mut draws = 0_u8;
-    println!("game,current_colour,result,plies,termination");
+    const OPENINGS: [(&str, &[&str]); 4] = [
+        ("ruy-lopez", &["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"]),
+        ("queens-gambit", &["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"]),
+        ("english", &["c2c4", "e7e5", "b1c3", "g8f6", "g2g3", "d7d5"]),
+        ("reti", &["g1f3", "d7d5", "g2g3", "c7c5", "f1g2", "b8c6"]),
+    ];
+    if usize::from(games) > OPENINGS.len() * 2 {
+        return Err("diagnostic match supports at most eight games".to_owned());
+    }
+    println!("game,opening,current_colour,result,plies,termination");
     for game in 0..games {
+        let opening = OPENINGS[usize::from(game / 2)];
         let current_is_white = game % 2 == 0;
         let (result, plies, termination) =
-            play_one_game(&mut opponent, current_is_white, depth, max_plies)?;
+            play_one_game(&mut opponent, opening.1, current_is_white, depth, max_plies)?;
         let result_text = match result {
             MatchResult::CurrentWin => {
                 current_wins += 1;
@@ -242,8 +265,9 @@ pub fn run_baseline_match(
             }
         };
         println!(
-            "{},{},{},{},{}",
+            "{},{},{},{},{},{}",
             game + 1,
+            opening.0,
             if current_is_white { "white" } else { "black" },
             result_text,
             plies,
