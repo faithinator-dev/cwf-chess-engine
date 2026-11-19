@@ -1,0 +1,16 @@
+[package]
+name = "cwf-engine"
+description = "Command-line runner for the CodeWithFaith Chess Engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+cwf-core = { path = "../cwf-core" }
+cwf-search = { path = "../cwf-search" }
+
+[[bin]]
+name = "cwf-engine"
+path = "src/main.rs"
