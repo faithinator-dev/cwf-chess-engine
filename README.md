@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.3 implementation committed — deterministic legal move selection, terminal-position detection, self-play runner, and cross-platform CI packaging are in place. CI verification is still pending.
+**Status:** 0.6 implementation committed — iterative-deepening search, classical evaluation, and a UCI executable are implemented. GitHub Actions verification is pending.
 **License:** Apache-2.0.
 
 ## Mission
@@ -28,7 +28,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 | `cwf-uci` | Universal Chess Interface communication |
 | `cwf-engine` | Executable and orchestration |
 
-Crates are added as milestones begin. `cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-search` currently provides a deterministic legality-first baseline selector. `cwf-engine` runs reproducible engine-vs-itself games.
+`cwf-core` contains board state, FEN, attacks, reversible special-move transitions, legal move generation, perft, and rules-level outcome detection. `cwf-eval` provides transparent classical evaluation. `cwf-search` provides iterative-deepening alpha-beta search and quiescence. `cwf-uci` implements the supported UCI protocol subset. `cwf-engine` wires the executable and self-play runner.
 
 ## Roadmap
 
@@ -42,7 +42,7 @@ Crates are added as milestones begin. `cwf-core` contains board state, FEN, atta
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-See [how to run and watch the engine](docs/PLAYING.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
+See [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md).
 
 ## Development setup
 
