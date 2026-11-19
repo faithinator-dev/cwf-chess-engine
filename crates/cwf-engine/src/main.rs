@@ -1,6 +1,5 @@
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
-use std::time::Duration;
 
 use cwf_core::Position;
 use cwf_engine::play_self_game;
@@ -39,10 +38,12 @@ fn run_bench(depth: u8) -> ExitCode {
             }
         };
         let elapsed_ms = result.elapsed.as_millis();
-        let nps = if elapsed_ms == 0 {
-            result.nodes.saturating_mul(1000)
+        let elapsed_nanos = result.elapsed.as_nanos();
+        let nps = if elapsed_nanos == 0 {
+            0
         } else {
-            result.nodes.saturating_mul(1000) / elapsed_ms as u64
+            ((u128::from(result.nodes) * 1_000_000_000) / elapsed_nanos)
+                .min(u128::from(u64::MAX)) as u64
         };
         let best_move = result
             .best_move
