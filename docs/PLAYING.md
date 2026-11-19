@@ -14,7 +14,7 @@ The search is a single-threaded iterative-deepening negamax/alpha-beta baseline 
 4. Extract the ZIP. It contains cwf-engine.exe.
 5. Keep the extracted executable in a folder you can find.
 
-CI artifacts are temporary and currently retained for 14 days. They are unsigned development binaries, not an installer.
+CI artifacts are temporary and retained for 14 days. Run #109 produced Windows, Linux, and macOS builds. They are unsigned development binaries, not installers.
 
 ## Connect it to a chess GUI
 
@@ -79,4 +79,4 @@ cargo run --release -p cwf-engine -- --self-play 120
 - The engine does not yet support node-limited searches, searchmoves, pondering, or configurable UCI options.
 - Repetition history is not tracked yet.
 - The existing board representation and move generator prioritize correctness and clarity over speed.
-- CI must pass on all supported operating systems before this milestone is called verified.
+- Version 0.6 passed formatting, Clippy, workspace tests, self-play and UCI smoke tests, and all three operating-system release builds in GitHub Actions run #109.
