@@ -1,6 +1,6 @@
 # Running and watching CWF Engine
 
-## Current development build: 0.9 search milestone
+## Current development build: repetition-aware 0.9 search milestone
 
 The executable now starts in UCI mode by default. It reads commands from standard input and writes protocol responses to standard output. It supports the UCI handshake, readiness checks, start-position and FEN positions, coordinate move histories, depth-limited search, move-time search, basic clock allocation, stopping a search, and clean shutdown.
 
@@ -14,7 +14,7 @@ The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, k
 4. Extract the ZIP. It contains cwf-engine.exe.
 5. Keep the extracted executable in a folder you can find.
 
-CI artifacts are temporary and retained for 14 days. Run #109 produced Windows, Linux, and macOS builds. They are unsigned development binaries, not installers.
+CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #190](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44441768596). They are unsigned development binaries, not installers.
 
 ## Connect it to a chess GUI
 
@@ -83,4 +83,4 @@ cargo run --release -p cwf-engine -- --self-play 120
 - The engine does not yet support node-limited searches, searchmoves, pondering, or configurable UCI options.
 - UCI move histories supplied after `position startpos` are tracked for repetition-aware search. A FEN-only session cannot recover positions played before that FEN. Explicit draw-claim commands are not part of the supported UCI subset.
 - The board representation and move generator prioritize correctness and clarity over speed.
-- The 0.7–0.9 and repetition-history additions require a fresh successful full CI run before they can be called verified.
+- The 0.7–0.9 and repetition-history additions passed full CI run #190. A desktop-GUI test and controlled match measurements are still outstanding before stable 1.0.

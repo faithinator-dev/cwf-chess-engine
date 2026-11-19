@@ -3,47 +3,47 @@
 This checklist is intentionally evidence-based. Do not tag or describe a build as stable 1.0 until every required gate below has a recorded passing result.
 
 ## 1. Source and build quality
-- [ ] GitHub Actions formatting check passes on the release commit.
-- [ ] Clippy passes for the complete workspace with warnings denied.
-- [ ] All workspace unit and integration tests pass.
-- [ ] Linux, Windows, and macOS release executables build successfully.
-- [ ] Repository hygiene and required-document checks pass.
-- [ ] No unreviewed dependencies or unexplained unsafe Rust are introduced.
+- [x] GitHub Actions formatting check passes on verification commit `dd50598` (run #190).
+- [x] Clippy passes for the complete workspace with warnings denied (run #190).
+- [x] All workspace tests pass (run #190).
+- [x] Linux, Windows, and macOS release executables build successfully (run #190).
+- [x] Repository hygiene and required-document checks pass (run #190).
+- [x] Dependency/license audit recorded; no third-party runtime dependencies or unsafe Rust occurrences found in the audited source.
 
 ## 2. Chess correctness
-- [ ] Initial-position perft reference counts pass through depth 4.
-- [ ] Kiwipete perft reference counts pass through depth 3.
-- [ ] Castling, en-passant, promotion, pins, checks, checkmate, and stalemate regressions pass.
-- [ ] Make/unmake restores the complete position state.
-- [ ] Hashes distinguish relevant position state and restore after make/unmake.
-- [ ] Search always returns a legal move when one exists.
-- [ ] Search handles terminal positions, threefold repetition, fivefold repetition, and automatic draw conditions consistently.
+- [x] Initial-position perft reference counts pass through depth 4.
+- [x] Kiwipete perft reference counts pass through depth 3.
+- [x] Castling, en-passant, promotion, pins, checks, checkmate, and stalemate regressions pass.
+- [x] Make/unmake restores the complete position state.
+- [x] Hashes distinguish relevant position state and restore after make/unmake.
+- [x] Search always returns a legal move when one exists.
+- [x] Search/game-history tests cover terminal positions, threefold repetition, fivefold repetition, and automatic draw conditions.
 
 ## 3. Search quality and safety
-- [ ] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
-- [ ] Search cancellation returns the last completed iteration or a legal fallback.
-- [ ] Fixed-position search measurements are recorded for the release commit.
+- [x] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
+- [x] Search cancellation returns the last completed iteration or a legal fallback.
+- [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #190.
 - [ ] Color-balanced engine matches are recorded; no Elo claim is made without a sufficiently large, controlled sample.
-- [ ] Known limitations, including unsupported UCI draw-claim commands, are documented.
+- [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
-- [ ] UCI handshake and readiness checks pass.
-- [ ] Start-position and FEN sessions return valid bestmove responses.
-- [ ] Move histories reject illegal moves without corrupting the accepted position.
-- [ ] UCI move history is preserved for repetition-aware search; FEN-only sessions start history at the supplied FEN.
-- [ ] stop, ucinewgame, EOF, and quit lifecycle checks pass.
+- [x] UCI handshake and readiness checks pass (run #190).
+- [x] Start-position and FEN sessions return valid bestmove responses (run #190).
+- [x] Move histories reject illegal moves without corrupting the accepted position.
+- [x] UCI move history is preserved for repetition-aware search; FEN-only sessions start history at the supplied FEN.
+- [x] stop, ucinewgame, EOF, and quit lifecycle checks pass (run #190).
 - [ ] At least one supported desktop UCI GUI can load and play the release executable.
 
 ## 5. Release documentation
-- [ ] README and playing guide describe the exact release capabilities.
-- [ ] UCI documentation lists supported and unsupported commands accurately.
-- [ ] Apache-2.0 LICENSE and NOTICE are present.
-- [ ] Dependency license review is recorded.
+- [x] README and playing guide describe the current development capabilities.
+- [x] UCI documentation lists supported and unsupported commands accurately.
+- [x] Apache-2.0 LICENSE and NOTICE are present.
+- [x] Dependency license review is recorded in `docs/DEPENDENCY_AUDIT.md`.
 - [ ] Release notes identify the exact commit and platform artifacts.
 - [ ] No unsupported playing-strength, Elo, or performance claims appear.
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. Repetition-history support has been added to the core game history, search, UCI move replay, and self-play status handling. A fresh successful CI run and measured search/match evidence are still required.
+**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #190 on commit `dd50598`. Two release gates remain: color-balanced playing-strength matches against a documented baseline, and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.

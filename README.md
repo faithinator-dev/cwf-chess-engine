@@ -2,7 +2,7 @@
 
 An independently implemented, CPU-first chess engine written in Rust.
 
-**Status:** 0.9 search implementation plus repetition-aware game-history support committed; fresh CI verification and 1.0 release gates are pending.
+**Status:** repetition-aware 0.9 engine passes full CI on commit `dd50598` (run #190); controlled match testing and desktop-GUI release validation remain before 1.0.
 **License:** Apache-2.0.
 
 ## Mission
@@ -45,7 +45,7 @@ Build a strong, portable chess engine with correctness, performance, and playing
 - **2.0** Advanced evaluation and strength improvements
 - **3.0** Experimental NNUE evaluation
 
-See [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md), plus the [1.0 release checklist](docs/RELEASE_CHECKLIST.md).
+Run the reproducible fixed-position benchmark with `cargo run --release -p cwf-engine -- --bench 5`. See the [dependency and license audit](docs/DEPENDENCY_AUDIT.md), [how to run and watch the engine](docs/PLAYING.md), [UCI protocol support](docs/UCI.md), [the roadmap](docs/ROADMAP.md), [project specification](docs/PROJECT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [testing strategy](docs/TESTING_STRATEGY.md), [move generation and perft](docs/MOVE_GENERATION.md), and [benchmarking plan](docs/BENCHMARKING.md), plus the [1.0 release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Development setup
 
