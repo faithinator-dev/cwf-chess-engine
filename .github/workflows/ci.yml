@@ -20,11 +20,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-
       - name: Check whitespace errors
         run: git diff --check
-
-      - name: Verify required foundation documents
+      - name: Verify required documents
         shell: bash
         run: |
           set -euo pipefail
@@ -37,10 +35,9 @@ jobs:
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
           done
-          echo "All required foundation files are present."
 
   rust:
-    name: Rust formatting, lint, and tests
+    name: Rust formatting, lint, tests, and protocol smoke test
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository branch
@@ -48,15 +45,12 @@ jobs:
         with:
           ref: ${{ github.head_ref || github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-
       - name: Format Rust workspace
         run: cargo fmt --all
-
       - name: Commit formatter changes
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -67,108 +61,22 @@ jobs:
             git commit -m "style: format Rust workspace"
             git push origin "HEAD:refs/heads/${{ github.head_ref }}"
           fi
-
       - name: Check formatting
         run: cargo fmt --all -- --check
-
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-
       - name: Run tests
         run: cargo test --workspace
-
-      - name: Smoke-test the playable engine
+      - name: Smoke-test self-play
         run: cargo run -p cwf-engine -- --self-play 24
-
       - name: Smoke-test UCI handshake and best move
         shell: bash
         run: |
           set -euo pipefail
-          printf 'uci\\nisready\\nposition startpos\\ngo depth 2\\nquit\\n' | cargo run -p cwf-engine -- --uci > uci-output.txt
-          grep -q '^uciok
-  build-binaries:
-    name: Build runnable engine (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build release executable
-        run: cargo build --release -p cwf-engine
-
-      - name: Upload executable artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cwf-engine-${{ matrix.os }}
-          path: |
-            target/release/cwf-engine
-            target/release/cwf-engine.exe
-          if-no-files-found: error
-          retention-days: 14
- uci-output.txt
-          grep -q '^readyok
-  build-binaries:
-    name: Build runnable engine (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build release executable
-        run: cargo build --release -p cwf-engine
-
-      - name: Upload executable artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cwf-engine-${{ matrix.os }}
-          path: |
-            target/release/cwf-engine
-            target/release/cwf-engine.exe
-          if-no-files-found: error
-          retention-days: 14
- uci-output.txt
-          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)
-  build-binaries:
-    name: Build runnable engine (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build release executable
-        run: cargo build --release -p cwf-engine
-
-      - name: Upload executable artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cwf-engine-${{ matrix.os }}
-          path: |
-            target/release/cwf-engine
-            target/release/cwf-engine.exe
-          if-no-files-found: error
-          retention-days: 14
- uci-output.txt
+          printf 'uci\nisready\nposition startpos\ngo depth 2\nquit\n' | cargo run -p cwf-engine -- --uci > uci-output.txt
+          grep -q '^uciok$' uci-output.txt
+          grep -q '^readyok$' uci-output.txt
+          grep -Eq '^bestmove (0000|[a-h][1-8][a-h][1-8][qrbn]?)$' uci-output.txt
           cat uci-output.txt
 
   build-binaries:
@@ -181,13 +89,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
-
       - name: Build release executable
         run: cargo build --release -p cwf-engine
-
       - name: Upload executable artifact
         uses: actions/upload-artifact@v4
         with:
