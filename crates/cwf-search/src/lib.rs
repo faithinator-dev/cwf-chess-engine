@@ -388,6 +388,29 @@ mod tests {
     }
 
     #[test]
+    fn transposition_table_reuses_a_previously_searched_position() {
+        let position = Position::startpos();
+        let mut context = SearchContext {
+            stop: &AtomicBool::new(false),
+            started: Instant::now(),
+            deadline: None,
+            nodes: 0,
+            transpositions: HashMap::new(),
+        };
+        let mut first_position = position.clone();
+        let first = negamax(&mut first_position, 3, 0, -INFINITY, INFINITY, &mut context)
+            .expect("first search should complete");
+        let first_nodes = context.nodes;
+        assert!(first_nodes > 1);
+
+        let mut second_position = position;
+        let second = negamax(&mut second_position, 3, 0, -INFINITY, INFINITY, &mut context)
+            .expect("cached search should complete");
+        assert_eq!(second, first);
+        assert_eq!(context.nodes, first_nodes + 1);
+    }
+
+    #[test]
     fn stop_flag_preserves_a_legal_fallback_move() {
         let position = Position::startpos();
         let result = search(
