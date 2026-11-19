@@ -17,19 +17,20 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [ ] Make/unmake restores the complete position state.
 - [ ] Hashes distinguish relevant position state and restore after make/unmake.
 - [ ] Search always returns a legal move when one exists.
-- [ ] Search handles terminal positions and automatic draw conditions consistently.
+- [ ] Search handles terminal positions, threefold repetition, fivefold repetition, and automatic draw conditions consistently.
 
 ## 3. Search quality and safety
 - [ ] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
 - [ ] Search cancellation returns the last completed iteration or a legal fallback.
 - [ ] Fixed-position search measurements are recorded for the release commit.
 - [ ] Color-balanced engine matches are recorded; no Elo claim is made without a sufficiently large, controlled sample.
-- [ ] Known limitations, including absent repetition-history handling and unsupported UCI commands, are documented.
+- [ ] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
 - [ ] UCI handshake and readiness checks pass.
 - [ ] Start-position and FEN sessions return valid bestmove responses.
 - [ ] Move histories reject illegal moves without corrupting the accepted position.
+- [ ] UCI move history is preserved for repetition-aware search; FEN-only sessions start history at the supplied FEN.
 - [ ] stop, ucinewgame, EOF, and quit lifecycle checks pass.
 - [ ] At least one supported desktop UCI GUI can load and play the release executable.
 
@@ -43,6 +44,6 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. The 0.7–0.9 code additions need a fresh successful CI run and measured search/match evidence. The last confirmed CI run (#109) predates those additions.
+**Current status:** Not yet approved for stable 1.0. Repetition-history support has been added to the core game history, search, UCI move replay, and self-play status handling. A fresh successful CI run and measured search/match evidence are still required.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.
