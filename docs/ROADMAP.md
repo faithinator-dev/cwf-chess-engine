@@ -40,16 +40,36 @@ Define square, piece, move, and position representations; FEN parsing/serializat
 **Exit gate:** no illegal moves in the test-game suite; terminal outcomes and cross-platform builds verified in CI.
 
 ## 0.4 — Search foundation
-Implement negamax/alpha-beta, iterative deepening, move ordering, quiescence, and search instrumentation.
-**Exit gate:** legal results, respected limits, and tactical sanity tests.
+- [x] Implement negamax with alpha-beta pruning.
+- [x] Add iterative deepening and retain the last completed result when stopped.
+- [x] Add basic capture/promotion move ordering.
+- [x] Add capture quiescence with a bounded extension.
+- [x] Support depth and move-time limits plus cooperative cancellation.
+- [x] Add tactical, legal-result, depth-completion, and stop-fallback tests.
+
+**Exit gate:** search returns legal moves, respects depth/time limits, and passes tactical sanity tests.
 
 ## 0.5 — Classical evaluation
-Add material and piece-square terms, then evaluate mobility, king safety, and pawn structure with tests and match evidence.
-**Exit gate:** stable evaluation tests and recorded comparisons with the previous baseline.
+- [x] Add centipawn material values.
+- [x] Add simple piece-square/centralization and pawn-advance terms.
+- [x] Add bishop-pair bonus.
+- [x] Provide side-to-move score conversion and evaluation tests.
+
+**Scope note:** mobility, detailed king safety, pawn-structure analysis, tuning, and match-based comparisons remain future evaluation improvements.
+
+**Exit gate:** deterministic evaluation tests pass and scores are documented as a baseline, not an Elo claim.
 
 ## 0.6 — UCI executable
-Implement UCI handshake, position, go, stop, new-game lifecycle, and protocol tests.
-**Exit gate:** stable sessions and correct search-limit handling.
+- [x] Add a dedicated cwf-uci crate outside the chess core.
+- [x] Implement engine identification handshake and readiness response.
+- [x] Parse startpos/FEN positions and validate every supplied coordinate move against legal moves.
+- [x] Support go depth, go movetime, and basic remaining-time/increment allocation.
+- [x] Run search asynchronously so isready and stop remain processable.
+- [x] Return info and bestmove responses, including terminal-position handling.
+- [x] Handle new-game lifecycle, quit, EOF, and protocol parser regressions.
+- [ ] Obtain a successful GitHub Actions run for formatting, Clippy, workspace tests, UCI smoke test, and Windows/Linux/macOS release builds.
+
+**Exit gate:** stable sessions and correct supported search-limit handling verified in CI.
 
 ## 1.0 — Stable engine
 Complete rules/perft/tactical/protocol/regression suites, repeated color-balanced matches, build instructions, benchmark methodology, dependency-license review, and release artifacts.
