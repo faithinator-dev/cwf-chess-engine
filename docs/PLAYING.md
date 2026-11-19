@@ -31,19 +31,23 @@ The GUI owns the board and clock. It sends the current position to CWF Engine, a
 
 ## Test UCI manually in PowerShell
 
-From the extracted executable's folder:
+From the extracted executable's folder, start an interactive UCI session:
 
 ```powershell
-@"
+.\cwf-engine.exe --uci
+```
+
+Type these commands one at a time. Wait for `bestmove` before entering `quit`:
+
+```text
 uci
 isready
 position startpos
 go depth 3
 quit
-"@ | .\cwf-engine.exe
 ```
 
-Expected protocol responses include engine identification, uciok, readyok, an info line, and bestmove. The exact move and score depend on the search.
+Expected responses include engine identification, `uciok`, `readyok`, an `info depth 3` line, and a legal `bestmove`. The exact move and score depend on the search. Sending `quit` immediately after `go` stops the active search and may return only its legal fallback move.
 
 For a position after a few moves:
 
