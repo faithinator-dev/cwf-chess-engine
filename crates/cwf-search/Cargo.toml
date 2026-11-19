@@ -1,0 +1,11 @@
+[package]
+name = "cwf-search"
+description = "Deterministic legal move selection for the CodeWithFaith Chess Engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+cwf-core = { path = "../cwf-core" }
