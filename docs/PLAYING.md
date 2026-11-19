@@ -1,10 +1,10 @@
 # Running and watching CWF Engine
 
-## Version 0.6: UCI engine
+## Current development build: 0.9 search milestone
 
 The executable now starts in UCI mode by default. It reads commands from standard input and writes protocol responses to standard output. It supports the UCI handshake, readiness checks, start-position and FEN positions, coordinate move histories, depth-limited search, move-time search, basic clock allocation, stopping a search, and clean shutdown.
 
-The search is a single-threaded iterative-deepening negamax/alpha-beta baseline with capture quiescence and a handcrafted classical evaluation. It is a development engine, not a strength-rated opponent.
+The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, a bounded transposition table, killer/history quiet-move ordering, bounded quiescence, and a handcrafted classical evaluation. It is a development engine, not a strength-rated opponent.
 
 ## Download the Windows executable without installing Rust
 
@@ -75,8 +75,8 @@ cargo run --release -p cwf-engine -- --self-play 120
 
 ## Current limitations
 
-- The search has no transposition table, opening book, NNUE, or parallel search.
+- There is no opening book, NNUE, or parallel search.
 - The engine does not yet support node-limited searches, searchmoves, pondering, or configurable UCI options.
 - Repetition history is not tracked yet.
-- The existing board representation and move generator prioritize correctness and clarity over speed.
-- Version 0.6 passed formatting, Clippy, workspace tests, self-play and UCI smoke tests, and all three operating-system release builds in GitHub Actions run #109.
+- The board representation and move generator prioritize correctness and clarity over speed.
+- The last fully confirmed CI run was #109 for the 0.6 baseline. The 0.7–0.9 additions still require a fresh successful CI run before they can be called verified.
