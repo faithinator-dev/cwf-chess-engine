@@ -31,7 +31,10 @@ pub fn evaluate(position: &Position) -> i32 {
         let sign = if piece.color() == Color::White { 1 } else { -1 };
         score += sign * value(piece.kind());
         if piece.kind() == PieceKind::Bishop {
-            bishops[usize::from(piece.color() == Color::Black)] += 1;
+            match piece.color() {
+                Color::White => bishops[0] += 1,
+                Color::Black => bishops[1] += 1,
+            }
         }
 
         let file_distance = i32::from((i16::from(square.file()) * 2 - 7).abs());
