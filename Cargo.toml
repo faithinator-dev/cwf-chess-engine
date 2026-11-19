@@ -1,6 +1,8 @@
 [workspace]
 members = [
     "crates/cwf-core",
+    "crates/cwf-search",
+    "crates/cwf-engine",
 ]
 resolver = "3"
 
