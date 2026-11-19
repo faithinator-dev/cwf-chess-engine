@@ -10,6 +10,7 @@ authors.workspace = true
 [dependencies]
 cwf-core = { path = "../cwf-core" }
 cwf-search = { path = "../cwf-search" }
+cwf-uci = { path = "../cwf-uci" }
 
 [[bin]]
 name = "cwf-engine"
