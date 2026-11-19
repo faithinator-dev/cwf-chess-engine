@@ -565,7 +565,7 @@ mod tests {
             transpositions: HashMap::new(),
             killers: [[None; 2]; MAX_SEARCH_PLY],
             history: [[0; 4096]; 2],
-            repetition_history: vec![root_hash, repeated_hash, repeated_hash],
+            repetition_history: vec![root_hash, repeated_hash, repeated_hash, repeated_hash],
             repetition_aware: true,
         };
 
