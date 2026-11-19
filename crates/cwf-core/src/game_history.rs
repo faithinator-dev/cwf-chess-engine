@@ -27,7 +27,10 @@ impl GameHistory {
     /// Counts occurrences of the supplied position in this game's history.
     pub fn occurrences(&self, position: &Position) -> usize {
         let hash = position.zobrist_hash();
-        self.hashes.iter().filter(|candidate| **candidate == hash).count()
+        self.hashes
+            .iter()
+            .filter(|candidate| **candidate == hash)
+            .count()
     }
 
     /// Three occurrences make a threefold-repetition draw claim available.
