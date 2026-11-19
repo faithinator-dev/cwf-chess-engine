@@ -141,11 +141,9 @@ fn stop_and_wait(
         match receiver.recv() {
             Ok(Event::Command(command)) => pending.push_back(command),
             Ok(Event::InputClosed) => {
-                if let Some(search) = active.take() {
+                if let Some(search) = active.as_ref() {
                     search.stop.store(true, Ordering::Relaxed);
-                    let _ = search.handle.join();
                 }
-                break;
             }
             Ok(Event::SearchFinished {
                 id: finished_id,
@@ -287,6 +285,26 @@ fn parse_go_limits(command: &str, side_to_move: cwf_core::Color) -> SearchLimits
     }
 }
 
+fn format_uci_move(chess_move: cwf_core::Move) -> String {
+    let mut output = format!("{}{}", chess_move.from(), chess_move.to());
+    let promotion = match chess_move.kind() {
+        cwf_core::MoveKind::Promotion(kind) | cwf_core::MoveKind::PromotionCapture(kind) => {
+            Some(kind)
+        }
+        _ => None,
+    };
+    if let Some(kind) = promotion {
+        output.push(match kind {
+            cwf_core::PieceKind::Queen => 'q',
+            cwf_core::PieceKind::Rook => 'r',
+            cwf_core::PieceKind::Bishop => 'b',
+            cwf_core::PieceKind::Knight => 'n',
+            _ => unreachable!("only promotion piece kinds are generated"),
+        });
+    }
+    output
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -332,24 +350,4 @@ mod tests {
         let timed = parse_go_limits("go movetime 250", cwf_core::Color::White);
         assert_eq!(timed.move_time, Some(Duration::from_millis(250)));
     }
-}
-
-fn format_uci_move(chess_move: cwf_core::Move) -> String {
-    let mut output = format!("{}{}", chess_move.from(), chess_move.to());
-    let promotion = match chess_move.kind() {
-        cwf_core::MoveKind::Promotion(kind) | cwf_core::MoveKind::PromotionCapture(kind) => {
-            Some(kind)
-        }
-        _ => None,
-    };
-    if let Some(kind) = promotion {
-        output.push(match kind {
-            cwf_core::PieceKind::Queen => 'q',
-            cwf_core::PieceKind::Rook => 'r',
-            cwf_core::PieceKind::Bishop => 'b',
-            cwf_core::PieceKind::Knight => 'n',
-            _ => unreachable!("only promotion piece kinds are generated"),
-        });
-    }
-    output
 }
