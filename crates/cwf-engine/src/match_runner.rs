@@ -235,20 +235,22 @@ pub fn run_baseline_match(
     let mut current_wins = 0_u8;
     let mut baseline_wins = 0_u8;
     let mut draws = 0_u8;
-    const OPENINGS: [(&str, &[&str]); 4] = [
-        (
-            "ruy-lopez",
-            &["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"],
-        ),
-        (
-            "queens-gambit",
-            &["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"],
-        ),
+    const OPENINGS: [(&str, &[&str]); 12] = [
+        ("ruy-lopez", &["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"]),
+        ("queens-gambit", &["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"]),
         ("english", &["c2c4", "e7e5", "b1c3", "g8f6", "g2g3", "d7d5"]),
         ("reti", &["g1f3", "d7d5", "g2g3", "c7c5", "f1g2", "b8c6"]),
+        ("italian", &["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"]),
+        ("sicilian", &["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4"]),
+        ("french", &["e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "g8f6"]),
+        ("caro-kann", &["e2e4", "c7c6", "d2d4", "d7d5", "b1c3", "d5e4"]),
+        ("slav", &["d2d4", "d7d5", "c2c4", "c7c6", "b1c3", "g8f6"]),
+        ("kings-indian", &["d2d4", "g8f6", "c2c4", "g7g6", "b1c3", "f8g7"]),
+        ("nimzo-indian", &["d2d4", "g8f6", "c2c4", "e7e6", "b1c3", "f8b4"]),
+        ("scandinavian", &["e2e4", "d7d5", "e4d5", "d8d5", "b1c3", "d5a5"]),
     ];
     if usize::from(games) > OPENINGS.len() * 2 {
-        return Err("diagnostic match supports at most eight games".to_owned());
+        return Err("diagnostic match supports at most 24 games".to_owned());
     }
     println!("game,opening,current_colour,result,plies,termination");
     for game in 0..games {
