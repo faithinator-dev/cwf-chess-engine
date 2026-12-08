@@ -171,7 +171,12 @@ fn play_one_game(
         if can_claim_threefold_repetition(&position, &history)
             || can_claim_fifty_move_draw(&position)
         {
-            return Ok((MatchResult::Draw, moves.len(), "claimable-draw".to_owned()));
+            return Ok((
+                MatchResult::Draw,
+                moves.len(),
+                "claimable-draw".to_owned(),
+                moves,
+            ));
         }
 
         let current_to_move = (position.side_to_move() == Color::White) == current_is_white;
