@@ -15,7 +15,8 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [x] Kiwipete perft reference counts pass through depth 3.
 - [x] Castling, en-passant, promotion, pins, checks, checkmate, and stalemate regressions pass.
 - [x] Make/unmake restores the complete position state.
-- [x] Hashes distinguish relevant position state and restore after make/unmake.
+- [x] Hashes distinguish repetition-relevant position state and restore after make/unmake.
+- [ ] En-passant hashing ignores unavailable or pinned captures, matching FIDE repetition identity.
 - [x] Search always returns a legal move when one exists.
 - [x] Search/game-history tests cover terminal positions, threefold repetition, fivefold repetition, and automatic draw conditions.
 
@@ -23,7 +24,7 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [x] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
 - [x] Search cancellation returns the last completed iteration or a legal fallback.
 - [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #210.
-- [x] Eight color-balanced diagnostic matches against 0.8 are recorded in run #210 (2 current wins, 2 baseline wins, 4 draws); sample is too small for an Elo claim.
+- [ ] Expanded 24-game color-balanced diagnostic match against 0.8 completes successfully; record its raw results and retain the no-Elo-claim limitation.
 - [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
@@ -44,6 +45,6 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #210 on engine commit `e6b29c7`. Two release gates remain: a larger controlled playing-strength sample (the eight-game diagnostic is not statistically sufficient) and a manual supported-GUI test of the Windows release executable. Release notes must then be tied to the final release commit.
+**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #210 on engine commit `e6b29c7`. Release gates remain: expanded controlled match evidence, manual supported-GUI testing of the Windows executable, final en-passant repetition-hash regression verification, and release notes tied to the final release commit.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.
