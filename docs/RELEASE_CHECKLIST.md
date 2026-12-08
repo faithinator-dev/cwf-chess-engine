@@ -24,7 +24,8 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [x] PVS, transposition-table, killer/history ordering, and quiescence regression tests pass.
 - [x] Search cancellation returns the last completed iteration or a legal fallback.
 - [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #210.
-- [ ] Expanded 24-game color-balanced diagnostic match against 0.8 completes successfully; record its raw results and retain the no-Elo-claim limitation.
+- [x] Expanded 24-game depth-3 color-balanced diagnostic match completed in run #223: current 4 wins, baseline 6 wins, 14 draws (45.8% score for current); no Elo claim is justified.
+- [ ] Depth-4 24-game follow-up with full move transcripts is inspected; determine whether search/evaluation changes need further work.
 - [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
@@ -45,6 +46,6 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 
 ## Release decision
 
-**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #210 on engine commit `e6b29c7`. Release gates remain: expanded controlled match evidence, manual supported-GUI testing of the Windows executable, final en-passant repetition-hash regression verification, and release notes tied to the final release commit.
+**Current status:** Not yet approved for stable 1.0. The implementation, cross-platform builds, protocol lifecycle, tests, and fixed-position benchmark pass CI run #210 on engine commit `e6b29c7`. Release gates remain: depth-4 controlled match evidence, manual supported-GUI testing of the Windows executable, final en-passant repetition-hash regression verification, and release notes tied to the final release commit.
 
 When every required checkbox is supported by evidence, create the 1.0 tag and publish the Linux, Windows, and macOS artifacts from that exact release commit.
