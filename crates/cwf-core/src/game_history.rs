@@ -64,6 +64,41 @@ mod tests {
     }
 
     #[test]
+    fn legal_knight_cycles_produce_threefold_and_fivefold_repetition() {
+        use crate::{Square, generate_legal_moves};
+
+        let mut position = Position::startpos();
+        let mut history = GameHistory::new(&position);
+        let cycle = [
+            ("g1", "f3"),
+            ("g8", "f6"),
+            ("f3", "g1"),
+            ("f6", "g8"),
+        ];
+
+        for repetition in 1..=4 {
+            for (from, to) in cycle {
+                let from = Square::from_algebraic(from).unwrap();
+                let to = Square::from_algebraic(to).unwrap();
+                let chess_move = generate_legal_moves(&position)
+                    .unwrap()
+                    .into_iter()
+                    .find(|candidate| candidate.from() == from && candidate.to() == to)
+                    .expect("knight-cycle move should be legal");
+                position.make_move(chess_move).unwrap();
+                history.record(&position);
+            }
+
+            if repetition == 2 {
+                assert!(history.can_claim_threefold_repetition(&position));
+                assert!(!history.is_fivefold_repetition(&position));
+            }
+        }
+
+        assert!(history.is_fivefold_repetition(&position));
+    }
+
+    #[test]
     fn distinct_position_state_does_not_count_as_the_same_occurrence() {
         let position = Position::startpos();
         let mut changed = position.clone();
