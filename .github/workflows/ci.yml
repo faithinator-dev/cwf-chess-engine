@@ -129,11 +129,11 @@ jobs:
           path: baseline-src
       - name: Build 0.8 baseline engine
         run: cargo build --release --manifest-path baseline-src/Cargo.toml -p cwf-engine
-      - name: Run eight color-balanced games
+      - name: Run 24 color-balanced games
         shell: bash
         run: |
           set -euo pipefail
-          timeout 300s ./target/release/cwf-engine --match baseline-src/target/release/cwf-engine 8 3 100 | tee match-results.txt
+          timeout 300s ./target/release/cwf-engine --match baseline-src/target/release/cwf-engine 24 3 100 | tee match-results.txt
           grep -q '^summary,' match-results.txt
       - name: Upload diagnostic match results
         uses: actions/upload-artifact@v4
