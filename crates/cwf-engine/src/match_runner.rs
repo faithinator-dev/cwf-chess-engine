@@ -122,7 +122,7 @@ fn play_one_game(
     current_is_white: bool,
     depth: u8,
     max_plies: usize,
-) -> Result<(MatchResult, usize, String), String> {
+) -> Result<(MatchResult, usize, String, Vec<String>), String> {
     opponent.new_game()?;
     let mut position = Position::startpos();
     let mut history = GameHistory::new(&position);
@@ -154,10 +154,18 @@ fn play_one_game(
                     },
                     moves.len(),
                     "checkmate".to_owned(),
+                    moves,
                 ));
             }
             GameStatus::Ongoing => {}
-            _ => return Ok((MatchResult::Draw, moves.len(), "automatic-draw".to_owned())),
+            _ => {
+                return Ok((
+                    MatchResult::Draw,
+                    moves.len(),
+                    "automatic-draw".to_owned(),
+                    moves,
+                ));
+            }
         }
 
         if can_claim_threefold_repetition(&position, &history)
@@ -213,9 +221,10 @@ fn play_one_game(
                 },
                 moves.len(),
                 "checkmate".to_owned(),
+                moves,
             ))
         }
-        _ => Ok((MatchResult::Draw, moves.len(), "ply-cap".to_owned())),
+        _ => Ok((MatchResult::Draw, moves.len(), "ply-cap".to_owned(), moves)),
     }
 }
 
@@ -273,11 +282,11 @@ pub fn run_baseline_match(
     if usize::from(games) > OPENINGS.len() * 2 {
         return Err("diagnostic match supports at most 24 games".to_owned());
     }
-    println!("game,opening,current_colour,result,plies,termination");
+    println!("game,opening,current_colour,result,plies,termination,moves");
     for game in 0..games {
         let opening = OPENINGS[usize::from(game / 2)];
         let current_is_white = game % 2 == 0;
-        let (result, plies, termination) =
+        let (result, plies, termination, moves) =
             play_one_game(&mut opponent, opening.1, current_is_white, depth, max_plies)?;
         let result_text = match result {
             MatchResult::CurrentWin => {
@@ -294,13 +303,14 @@ pub fn run_baseline_match(
             }
         };
         println!(
-            "{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{}",
             game + 1,
             opening.0,
             if current_is_white { "white" } else { "black" },
             result_text,
             plies,
-            termination
+            termination,
+            moves.join(" ")
         );
     }
     opponent.shutdown();
