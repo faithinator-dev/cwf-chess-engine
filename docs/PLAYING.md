@@ -14,7 +14,7 @@ The search is single-threaded iterative-deepening negamax with alpha-beta/PVS, k
 4. Extract the ZIP. It contains cwf-engine.exe.
 5. Keep the extracted executable in a folder you can find.
 
-CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #212](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/44444126276). They are unsigned development binaries, not installers.
+CI artifacts are temporary and retained for 14 days. The latest verified cross-platform binaries are from [CI run #229](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/48035504177). They are unsigned development binaries, not installers.
 
 ## Connect it to a chess GUI
 
@@ -83,4 +83,4 @@ cargo run --release -p cwf-engine -- --self-play 120
 - The engine does not yet support node-limited searches, searchmoves, pondering, or configurable UCI options.
 - UCI move histories supplied after `position startpos` are tracked for repetition-aware search. A FEN-only session cannot recover positions played before that FEN. Explicit draw-claim commands are not part of the supported UCI subset.
 - The board representation and move generator prioritize correctness and clarity over speed.
-- The repetition-aware engine passed full CI run #212, including cross-platform release builds, unit tests, UCI smoke tests, and an eight-game diagnostic match. A larger controlled match and a desktop-GUI test remain before stable 1.0.
+- The repetition-aware engine passed full CI run #229: formatting, Clippy, all workspace tests, self-play, fixed-position benchmark, UCI smoke tests, and Linux/Windows/macOS release builds. The 24-game depth-4 diagnostic scored 1 win, 2 losses and 21 draws against 0.8; this is not an Elo estimate. Manual desktop-GUI validation remains before stable 1.0.
