@@ -25,7 +25,7 @@ This checklist is intentionally evidence-based. Do not tag or describe a build a
 - [x] Search cancellation returns the last completed iteration or a legal fallback.
 - [x] Fixed-position release measurements and runner metadata are recorded in benchmark artifact from run #229.
 - [x] Expanded 24-game depth-3 color-balanced diagnostic match completed in run #223: current 4 wins, baseline 6 wins, 14 draws (45.8% score for current); no Elo claim is justified.
-- [ ] Depth-4 24-game follow-up with full move transcripts is inspected; determine whether search/evaluation changes need further work.
+- [x] Depth-4 24-game follow-up completed in run #229 with full move transcripts: current 1 win, baseline 2 wins, 21 draws (47.9% current score); no strength improvement or Elo claim is established.
 - [x] Known limitations, including unsupported UCI draw-claim commands, are documented.
 
 ## 4. UCI and integration
