@@ -23,7 +23,7 @@ The engine sends info lines with depth, centipawn score, nodes, nodes-per-second
 
 ## Not implemented yet
 
-Node limits, mate limits, searchmoves restrictions, ponder search, MultiPV, configurable UCI options, and explicit UCI draw-claim commands are not supported. The engine preserves hashes for every position in a supplied `position ... moves ...` sequence and scores a third occurrence as a draw inside search. A FEN-only session can only know history from that FEN onward. The UCI protocol does not provide a command for the engine to claim a draw on the GUI's behalf; the GUI remains responsible for game adjudication.
+Node limits, mate limits, searchmoves restrictions, ponder search, MultiPV, configurable UCI options, and explicit UCI draw-claim commands are not supported. The engine preserves hashes for every position in a supplied `position ... moves ...` sequence and scores a third occurrence reached within a search line as a draw. A FEN-only session can only know history from that FEN onward. The UCI protocol does not provide a command for the engine to claim a draw on the GUI's behalf; the GUI remains responsible for game adjudication.
 
 ## Position and move handling
 
