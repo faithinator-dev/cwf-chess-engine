@@ -142,19 +142,15 @@ mod tests {
 
     #[test]
     fn irrelevant_en_passant_target_does_not_change_repetition_hash() {
-        let without_target =
-            Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - - 0 1").unwrap();
-        let with_target =
-            Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - d6 0 1").unwrap();
+        let without_target = Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - - 0 1").unwrap();
+        let with_target = Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - d6 0 1").unwrap();
         assert_eq!(hash_position(&without_target), hash_position(&with_target));
     }
 
     #[test]
     fn pinned_en_passant_capture_does_not_change_repetition_hash() {
-        let without_target =
-            Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - - 0 1").unwrap();
-        let with_target =
-            Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - d6 0 1").unwrap();
+        let without_target = Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - - 0 1").unwrap();
+        let with_target = Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - d6 0 1").unwrap();
         assert_eq!(hash_position(&without_target), hash_position(&with_target));
     }
 }
