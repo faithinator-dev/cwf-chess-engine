@@ -69,12 +69,7 @@ mod tests {
 
         let mut position = Position::startpos();
         let mut history = GameHistory::new(&position);
-        let cycle = [
-            ("g1", "f3"),
-            ("g8", "f6"),
-            ("f3", "g1"),
-            ("f6", "g8"),
-        ];
+        let cycle = [("g1", "f3"), ("g8", "f6"), ("f3", "g1"), ("f6", "g8")];
 
         for repetition in 1..=4 {
             for (from, to) in cycle {
