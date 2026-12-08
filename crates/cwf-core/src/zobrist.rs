@@ -4,7 +4,7 @@
 //! runtime randomness and external dependencies while retaining the XOR
 //! composition used by Zobrist hashing. Move clocks are intentionally excluded.
 
-use crate::{Color, PieceKind, Position, Square};
+use crate::{Color, Move, MoveKind, PieceKind, Position, Square};
 
 const PIECE_FEATURES: u64 = 12 * 64;
 const CASTLING_BASE: u64 = PIECE_FEATURES;
@@ -40,13 +40,51 @@ pub(crate) fn hash_position(position: &Position) -> u64 {
             hash ^= feature_key(CASTLING_BASE + right);
         }
     }
-    if let Some(target) = position.en_passant_target() {
+    if let Some(target) = position.en_passant_target()
+        && has_legal_en_passant_capture(position, target)
+    {
         hash ^= feature_key(EN_PASSANT_BASE + u64::from(target.file()));
     }
     if position.side_to_move() == Color::Black {
         hash ^= feature_key(SIDE_TO_MOVE_FEATURE);
     }
     hash
+}
+
+/// An en-passant target changes the legal move set only when the side to move
+/// has at least one en-passant capture that does not expose its king.
+fn has_legal_en_passant_capture(position: &Position, target: Square) -> bool {
+    let side = position.side_to_move();
+    let source_rank = match side {
+        Color::White => target.rank().checked_sub(1),
+        Color::Black => target.rank().checked_add(1).filter(|rank| *rank < 8),
+    };
+    let Some(source_rank) = source_rank else {
+        return false;
+    };
+
+    let candidate_files = [
+        target.file().checked_sub(1),
+        target.file().checked_add(1).filter(|file| *file < 8),
+    ];
+    for file in candidate_files.into_iter().flatten() {
+        let Some(from) = Square::from_index(source_rank * 8 + file) else {
+            continue;
+        };
+        if !matches!(
+            position.piece_at(from),
+            Some(piece) if piece.color() == side && piece.kind() == PieceKind::Pawn
+        ) {
+            continue;
+        }
+
+        let mut after = position.clone();
+        let chess_move = Move::new(from, target, MoveKind::EnPassant);
+        if after.make_move(chess_move).is_ok() && after.is_in_check(side) == Some(false) {
+            return true;
+        }
+    }
+    false
 }
 
 fn feature_key(feature: u64) -> u64 {
@@ -91,7 +129,7 @@ mod tests {
     }
 
     #[test]
-    fn side_castling_and_en_passant_state_affect_hash() {
+    fn side_castling_and_legal_en_passant_state_affect_hash() {
         let position = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1").unwrap();
         let side = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1").unwrap();
         let rights = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQ - 0 1").unwrap();
@@ -100,5 +138,23 @@ mod tests {
         assert_ne!(hash_position(&position), hash_position(&side));
         assert_ne!(hash_position(&position), hash_position(&rights));
         assert_ne!(hash_position(&no_ep), hash_position(&ep));
+    }
+
+    #[test]
+    fn irrelevant_en_passant_target_does_not_change_repetition_hash() {
+        let without_target =
+            Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - - 0 1").unwrap();
+        let with_target =
+            Position::from_fen("4k3/8/8/3p4/8/8/8/4K3 w - d6 0 1").unwrap();
+        assert_eq!(hash_position(&without_target), hash_position(&with_target));
+    }
+
+    #[test]
+    fn pinned_en_passant_capture_does_not_change_repetition_hash() {
+        let without_target =
+            Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - - 0 1").unwrap();
+        let with_target =
+            Position::from_fen("4r1k1/8/8/3pP3/8/8/8/4K3 w - d6 0 1").unwrap();
+        assert_eq!(hash_position(&without_target), hash_position(&with_target));
     }
 }
