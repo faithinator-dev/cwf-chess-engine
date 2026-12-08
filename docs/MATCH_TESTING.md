@@ -19,6 +19,8 @@ Arguments are baseline executable path, an even game count from 2 to 24, search 
 
 CI builds the 0.8 baseline from commit `e7beb187673f59acedd2f6f53dcf895f848bfe93` and runs 24 games (twelve openings, both colours) at depth 4 with a 100-ply cap against the current release build.
 
-**Expanded depth-3 diagnostic result (run #223):** current engine 4 wins, baseline 6 wins, 14 draws across 24 games. The current engine scored 11/24 points (45.8%) against the baseline's 13/24 (54.2%). This is a useful warning that the 0.9 changes have not demonstrated a strength improvement; it is not an Elo estimate. Full move transcripts are being added to the next match artifact.
+**Depth-3 diagnostic result (run #223):** current engine 4 wins, baseline 6 wins, 14 draws across 24 games. Current scored 11/24 points (45.8%); baseline scored 13/24 (54.2%).
 
-The next 24-game depth-4 run will retain full UCI move transcripts for every game. Even with this larger comparison, do not publish an Elo claim; inspect the game records and repeat the experiment before drawing a strength conclusion.
+**Depth-4 diagnostic result (run #229):** current engine 1 win, baseline 2 wins, 21 draws across 24 games. Current scored 11.5/24 points (47.9%); baseline scored 12.5/24 (52.1%). Only three games were decisive, so this is not a statistically reliable strength estimate. The full UCI move transcripts are retained in the [run #229 match artifact](https://github.com/faithinator-dev/cwf-chess-engine/actions/runs/48035504177).
+
+The 24-game depth-4 run retains full UCI move transcripts for every game. The results do not demonstrate a playing-strength improvement over 0.8. Do not publish an Elo claim; inspect the transcripts and repeat the experiment before drawing a strength conclusion.
